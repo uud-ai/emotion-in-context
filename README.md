@@ -3,7 +3,7 @@
 **Словарь эмотивной лексики английского языка по сериалу «Desperate Housewives» (сезон 1, эпизоды 02–04).**
 Учебный исследовательский проект команды «Сириус.Лето», 2026–2027 учебный год. Заказчик — ИГУ (Иркутский государственный университет).
 
-**Сайт:** <https://uud-ai.github.io/emotion-in-context/> · **Репозиторий:** <https://github.com/uud-ai/emotion-in-context>
+**Сайт:** <https://vmestefamily.site/> · **Репозиторий:** <https://github.com/uud-ai/emotion-in-context>
 
 > Статус: **демо-выборка 0.1.0** — 12 карточек и 5 вопросов самопроверки. Целевой объём итогового корпуса — 80–120 примеров.
 
@@ -92,7 +92,7 @@ emotion-in-context/
 
 ## Деплой на GitHub Pages
 
-Сайт опубликован: **<https://uud-ai.github.io/emotion-in-context/>** (репозиторий <https://github.com/uud-ai/emotion-in-context>, ветка `main`). В настройках репозитория включён источник **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+Сайт опубликован: **<https://vmestefamily.site/>** (репозиторий <https://github.com/uud-ai/emotion-in-context>, ветка `main`). В настройках репозитория включён источник **Settings → Pages → Build and deployment → Source → GitHub Actions**, а в поле **Custom domain** указан домен `vmestefamily.site`. Старый адрес <https://uud-ai.github.io/emotion-in-context/> перенаправляет на основной домен.
 
 Каждый push в `main` (или ручной запуск во вкладке **Actions**) запускает workflow `.github/workflows/deploy.yml`:
 
@@ -102,21 +102,28 @@ emotion-in-context/
 
 Если создаёте копию проекта в новом репозитории: создайте репозиторий, отправьте `main`, включите **Settings → Pages → Source → GitHub Actions** и дождитесь первого деплоя.
 
-`astro.config.mjs` читает `SITE_URL` и `BASE_PATH`:
+`astro.config.mjs` читает `SITE_URL` и `BASE_PATH`, которые workflow берёт из выходов `actions/configure-pages`:
 
-- для пользовательского сайта `https://<user>.github.io` — `BASE_PATH=/` (или пусто);
 - для сайта-проекта `https://<user>.github.io/<repo>/` — `BASE_PATH=/<repo>`;
-- при собственном домене укажите его в настройках Pages и в `SITE_URL` (например, `https://example.org`).
+- для пользовательского сайта `https://<user>.github.io` или собственного домена (как `https://vmestefamily.site`) — `BASE_PATH` пустой, сайт собирается от корня.
 
-Локальная сборка с базовым путём:
+Локальная сборка с базовым путём (например, для проверки варианта без собственного домена):
 
 ```bash
 SITE_URL=https://user.github.io BASE_PATH=/emotion-in-context npm run build
 ```
 
-Все внутренние ссылки, ассеты и скрипты используют `withBase()` из `src/lib/url.ts`, поэтому сайт корректно работает и в подкаталоге.
+Все внутренние ссылки, ассеты и скрипты используют `withBase()` из `src/lib/url.ts`, поэтому сайт корректно работает и в подкаталоге, и в корне домена.
 
-> Сайт-проект доступен по адресу `https://<user>.github.io/<repo>/`, поэтому `BASE_PATH` равен `/<repo>` (для этого репозитория — `/emotion-in-context`).
+### Собственный домен
+
+Домен `vmestefamily.site` делегирован на `ns1.reg.ru` / `ns2.reg.ru`. В DNS-зоне reg.ru для GitHub Pages настроены:
+
+- `A` для `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`;
+- `AAAA` для `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`;
+- `CNAME` для `www`: `uud-ai.github.io`.
+
+GitHub Pages автоматически перенаправляет `www.vmestefamily.site` на `vmestefamily.site` и выпускает HTTPS-сертификат.
 
 ## Этика и ограничения
 
