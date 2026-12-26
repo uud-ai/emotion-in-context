@@ -1,0 +1,16 @@
+---
+import { getEmotion } from '../lib/data';
+import type { EmotionKey } from '../lib/types';
+
+interface Props {
+  emotion: EmotionKey;
+  short?: boolean;
+  class?: string;
+}
+const { emotion, short = false, class: className } = Astro.props;
+const meta = getEmotion(emotion);
+---
+<span class:list={['pill', 'emotion-pill', className]} data-emotion={emotion} title={meta.description}>
+  <span class="pill__dot" aria-hidden="true"></span>
+  {short ? meta.shortLabel : meta.label}
+</span>

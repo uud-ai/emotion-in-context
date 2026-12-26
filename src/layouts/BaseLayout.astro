@@ -1,0 +1,73 @@
+---
+import '@fontsource/pt-serif/400.css';
+import '@fontsource/pt-serif/400-italic.css';
+import '@fontsource/pt-serif/700.css';
+import '@fontsource-variable/golos-text/index.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/pages.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { canonicalUrl, withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+}
+const { title, description, ogType = 'website', noindex = false } = Astro.props;
+const siteName = 'Emotion in Context';
+const fullTitle = title === siteName ? title : `${title} — ${siteName}`;
+const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
+const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.github.io').href;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#f5efe5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1915" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" hreflang="ru" href={canonical} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('eic-theme');
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          var apply = function (theme) { document.documentElement.dataset.theme = theme; };
+          apply(saved === 'light' || saved === 'dark' ? saved : (mq.matches ? 'dark' : 'light'));
+          mq.addEventListener('change', function (e) {
+            if (!localStorage.getItem('eic-theme')) apply(e.matches ? 'dark' : 'light');
+          });
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

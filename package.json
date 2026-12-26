@@ -1,0 +1,25 @@
+{
+  "name": "emotion-in-context",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Emotion in Context — словарь эмотивной лексики сериала «Desperate Housewives» (проект «Сириус.Лето»)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "validate": "node scripts/validate-data.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "build": "node scripts/validate-data.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource/pt-serif": "^6.0.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,343 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import EmotionPill from '../../components/EmotionPill.astro';
+import TypeBadge from '../../components/TypeBadge.astro';
+import IntensityMeter from '../../components/IntensityMeter.astro';
+import ChainDiagram from '../../components/ChainDiagram.astro';
+import CardTile from '../../components/CardTile.astro';
+import { cards, getEmotion, getType, relatedCards, taxonomy } from '../../lib/data';
+import { canonicalUrl, episodeCode, withBase } from '../../lib/url';
+import type { Card } from '../../lib/types';
+
+export function getStaticPaths() {
+  return cards.map((card) => ({
+    params: { id: card.id },
+    props: { card },
+  }));
+}
+
+interface Props {
+  card: Card;
+}
+
+const { card } = Astro.props;
+const emotion = getEmotion(card.emotion);
+const type = getType(card.type);
+const ep = episodeCode(card.season, card.episode);
+const related = relatedCards(card, 3);
+const index = cards.findIndex((c) => c.id === card.id);
+const prevCard = cards[(index - 1 + cards.length) % cards.length];
+const nextCard = cards[(index + 1) % cards.length];
+const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
+const title = `${card.expression} — ${emotion.shortLabel.toLowerCase()}`;
+const description = `${card.expression} — «${card.translationRu}». ${card.quoteRu} Разбор примера из ${ep} сериала Desperate Housewives: ${type.label.toLowerCase()}, ${emotion.label.toLowerCase()}.`;
+
+const valenceText = `${card.valence > 0 ? '+' : card.valence < 0 ? '−' : ''}${Math.abs(card.valence).toFixed(2).replace('.', ',')}`;
+const valenceLabel =
+  card.valence <= -0.2
+    ? 'отрицательная окраска'
+    : card.valence >= 0.2
+      ? 'положительная окраска'
+      : 'смешанная / сдержанная окраска';
+
+const updatedLabel = (() => {
+  const months = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+  ];
+  const [year, month, day] = card.updatedAt.split('-').map(Number);
+  if (!year || !month || !day) return card.updatedAt;
+  return `${day} ${months[month - 1]} ${year}`;
+})();
+
+const copyQuoteText = `«${card.quoteEn}» — ${card.speaker} (${ep}). ${card.translationRu}. Источник: ${canonical}`;
+const secondaryLabels = card.secondaryTypes.map((t) => getType(t).label);
+
+const verifiedItems = [
+  { label: 'Цитата', ok: card.verified.quote, text: card.verified.quote ? 'сверена с транскриптом' : 'ожидает сверки' },
+  { label: 'Говорящий', ok: card.verified.speaker, text: card.verified.speaker ? 'подтверждён по сцене' : 'ожидает подтверждения' },
+  { label: 'Таймкод', ok: card.verified.timecode, text: card.verified.timecode ? card.timecode || 'сверен' : 'уточняется при сверке с видео' },
+];
+
+const statusLabels: Record<Card['status'], string> = {
+  demo: 'демо-выборка',
+  coded: 'размечено, ждёт сверки',
+  verified: 'проверено',
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <header class="detail-head" data-emotion={card.emotion} data-type={card.type}>
+    <div class="container">
+      <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumbs">
+          <li><a href={withBase('/')}>Главная</a></li>
+          <li><a href={withBase('/dictionary/')}>Словарь</a></li>
+          <li><span aria-current="page">{card.expression}</span></li>
+        </ol>
+      </nav>
+
+      <div class="detail-head__meta">
+        <TypeBadge type={card.type} />
+        <EmotionPill emotion={card.emotion} />
+        <span class="demo-badge">{statusLabels[card.status]}</span>
+      </div>
+
+      <h1 class="detail-title" lang="en">{card.expression}</h1>
+      <p class="detail-translation">{card.translationRu}</p>
+    </div>
+  </header>
+
+  <div class="container detail-layout">
+    <div class="detail-main">
+      <!-- Цитата -->
+      <div class="detail-quote-card" data-emotion={card.emotion}>
+        <blockquote class="detail-quote-card__quote">
+          <p lang="en">{card.quoteEn}</p>
+        </blockquote>
+        <p class="detail-quote-card__translation" lang="ru">{card.quoteRu}</p>
+        <div class="detail-quote-card__source">
+          <span><strong>{card.speaker}</strong> · {card.speakerNote}</span>
+          <span>{ep}</span>
+          {card.timecode ? (
+            <span>Таймкод: <strong>{card.timecode}</strong></span>
+          ) : (
+            <span class="pending">Таймкод уточняется при сверке с видео</span>
+          )}
+        </div>
+      </div>
+
+      <details class="detail-context" open>
+        <summary>Контекст сцены</summary>
+        <div class="detail-context__body">
+          <p>{card.contextRu}</p>
+        </div>
+      </details>
+
+      <!-- Цепочка -->
+      <section class="detail-section" aria-labelledby="chain-title">
+        <h2 class="detail-section__title" id="chain-title">Цепочка смысла</h2>
+        <p>
+          Как ситуация превращается в оценку, оценка — в эмоцию, а эмоция находит
+          себе языковую форму.
+        </p>
+        <ChainDiagram card={card} />
+      </section>
+
+      <!-- Значение -->
+      <section class="detail-section" aria-labelledby="meaning-title">
+        <h2 class="detail-section__title" id="meaning-title">Значение и употребление</h2>
+        <p>{card.meaningRu}</p>
+        <div class="detail-block">
+          <h3 class="detail-block__label">Заметка об употреблении</h3>
+          <p class="detail-block__text">{card.usageNote}</p>
+        </div>
+      </section>
+
+      <!-- Разбор -->
+      <section class="detail-section" aria-labelledby="analysis-title">
+        <h2 class="detail-section__title" id="analysis-title">Языковой разбор</h2>
+        <p>{card.analysisRu}</p>
+
+        {card.metaphor && (
+          <div class="detail-block detail-block--metaphor">
+            <h3 class="detail-block__label">Метафорическая модель</h3>
+            <p class="detail-block__text"><strong>Образ:</strong> {card.metaphor.image}</p>
+            <code class="detail-formula">{card.metaphor.formula}</code>
+            <p class="detail-block__text">{card.metaphor.explanation}</p>
+          </div>
+        )}
+
+        <div class="detail-pair">
+          <div>
+            <h3 class="detail-block__label">Прагматика: зачем это сказано</h3>
+            <p>{card.pragmaticsRu}</p>
+          </div>
+          <div>
+            <h3 class="detail-block__label">Эмоциональный оттенок</h3>
+            <p>{card.emotionDetail}. Категория — {emotion.label.toLowerCase()}: {emotion.description.charAt(0).toLowerCase() + emotion.description.slice(1)}</p>
+          </div>
+        </div>
+
+        <div class="tag-row tag-row--detail" aria-label="Теги карточки">
+          {card.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+      </section>
+
+      <!-- Похожие -->
+      <section class="detail-bottom" aria-labelledby="related-title">
+        <div class="section-head" style="margin-bottom: 1rem">
+          <div>
+            <p class="eyebrow">Рядом в словаре</p>
+            <h2 class="section-head__title" id="related-title" style="font-size: var(--step-2)">Похожие примеры</h2>
+          </div>
+          <a class="link-arrow" href={withBase('/dictionary/')}>Весь словарь <Icon name="arrow-right" size={16} /></a>
+        </div>
+        <div class="related-grid">
+          {related.map((item) => <CardTile card={item} headingLevel="h3" />)}
+        </div>
+
+        <nav class="prev-next" aria-label="Соседние карточки">
+          <a href={withBase(`/dictionary/${prevCard.id}/`)} rel="prev">
+            <span><Icon name="arrow-left" size={14} style="display:inline;vertical-align:-2px" /> Предыдущая</span>
+            {prevCard.expression}
+          </a>
+          <a href={withBase(`/dictionary/${nextCard.id}/`)} rel="next">
+            <span>Следующая <Icon name="arrow-right" size={14} style="display:inline;vertical-align:-2px" /></span>
+            {nextCard.expression}
+          </a>
+        </nav>
+      </section>
+    </div>
+
+    <!-- Боковая колонка -->
+    <aside class="detail-aside" aria-label="Паспорт и действия">
+      <div class="aside-card">
+        <h2 class="aside-card__title">Паспорт карточки</h2>
+        <dl class="aside-list">
+          <div class="aside-row">
+            <dt>Эмоция</dt>
+            <dd>{emotion.label}</dd>
+          </div>
+          <div class="aside-row">
+            <dt>Способ</dt>
+            <dd>{type.label}</dd>
+          </div>
+          {secondaryLabels.length > 0 && (
+            <div class="aside-row">
+              <dt>Также</dt>
+              <dd>{secondaryLabels.join(', ')}</dd>
+            </div>
+          )}
+          <div class="aside-row">
+            <dt>Интенсивность</dt>
+            <dd>
+              <span style="display:inline-flex;align-items:center;gap:0.4rem">
+                <IntensityMeter value={card.intensity} showValue />
+              </span>
+            </dd>
+          </div>
+          <div class="aside-row">
+            <dt>Валентность</dt>
+            <dd title={valenceLabel}>{valenceText}</dd>
+          </div>
+          <div class="aside-row">
+            <dt>Эпизод</dt>
+            <dd>{ep}</dd>
+          </div>
+          <div class="aside-row">
+            <dt>Тип сцены</dt>
+            <dd>{taxonomy.sceneTypes[card.sceneType]}</dd>
+          </div>
+          <div class="aside-row">
+            <dt>Обновлено</dt>
+            <dd>{updatedLabel}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="aside-card">
+        <h2 class="aside-card__title">Проверка данных</h2>
+        <ul class="verified-list">
+          {verifiedItems.map((item) => (
+            <li class:list={[!item.ok && 'is-pending']}>
+              <span><strong>{item.label}:</strong> {item.text}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted" style="margin-top: 0.8rem; line-height: 1.5">
+          Интенсивность и валентность — предварительная экспертная оценка команды.
+        </p>
+      </div>
+
+      <div class="aside-card">
+        <h2 class="aside-card__title">Поделиться</h2>
+        <div class="aside-actions">
+          <button
+            class="btn btn--primary btn--sm"
+            type="button"
+            data-copy-text={copyQuoteText}
+            data-feedback="Цитата скопирована"
+          >
+            <Icon name="copy" size={16} /> Скопировать цитату
+          </button>
+          <button
+            class="btn btn--ghost btn--sm"
+            type="button"
+            data-copy-text={canonical}
+            data-feedback="Ссылка скопирована"
+          >
+            <Icon name="copy" size={16} /> Скопировать ссылку
+          </button>
+        </div>
+        <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="aside-card">
+        <h2 class="aside-card__title">Срезы словаря</h2>
+        <div class="aside-links">
+          <a href={withBase(`/dictionary/?type=${card.type}`)}>
+            <span>Все примеры: {type.shortLabel.toLowerCase()}</span>
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <a href={withBase(`/dictionary/?emotion=${card.emotion}`)}>
+            <span>Все примеры: {emotion.shortLabel.toLowerCase()}</span>
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <a href={withBase(`/map/?card=${card.id}`)}>
+            <span>На карте эмоций</span>
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  const feedback = document.getElementById('copy-feedback');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-text]');
+  let feedbackTimer = 0;
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {
+      // переходим к запасному способу
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      if (!feedback) return;
+      const text = button.dataset.copyText || '';
+      const ok = await copyText(text);
+      feedback.textContent = ok
+        ? button.dataset.feedback || 'Скопировано'
+        : 'Не удалось скопировать автоматически. Выделите текст и скопируйте вручную.';
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = window.setTimeout(() => {
+        if (feedback) feedback.textContent = '';
+      }, 3500);
+    });
+  }
+</script>

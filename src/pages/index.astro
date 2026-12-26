@@ -1,0 +1,399 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ChainDiagram from '../components/ChainDiagram.astro';
+import CardTile from '../components/CardTile.astro';
+import EmotionPill from '../components/EmotionPill.astro';
+import IntensityMeter from '../components/IntensityMeter.astro';
+import TypeBadge from '../components/TypeBadge.astro';
+import {
+  featuredCards,
+  getCardOrThrow,
+  getEmotion,
+  getType,
+  stats,
+  taxonomy,
+} from '../lib/data';
+import { project } from '../lib/content';
+import { episodeCode, pad2, withBase } from '../lib/url';
+
+const specimen = getCardOrThrow('drowning-woman');
+const specimenEmotion = getEmotion(specimen.emotion);
+const specimenType = getType(specimen.type);
+const anatomy = getCardOrThrow('nowhere-near-ready-to-laugh');
+const anatomyEmotion = getEmotion(anatomy.emotion);
+const total = stats.total;
+const pct = (n: number) => Math.round((n / total) * 100);
+
+const methodSteps = [
+  {
+    n: '01',
+    title: 'Отбираем сцены',
+    text: 'Смотрим S01E02–S01E04, выписываем реплики с эмотивной лексикой и спорные случаи. Список сцен утверждает наставник.',
+  },
+  {
+    n: '02',
+    title: 'Кодируем дважды',
+    text: 'Два кодировщика независимо определяют эмоцию, способ выражения, интенсивность и валентность. Расхождения обсуждаем.',
+  },
+  {
+    n: '03',
+    title: 'Разбираем язык',
+    text: 'Для каждой реплики описываем ситуацию, оценку, эмоцию и само выражение — от прямого слова до метафоры и контекста.',
+  },
+  {
+    n: '04',
+    title: 'Проверяем и публикуем',
+    text: 'Сверяем цитату, говорящего и таймкод. Пока таймкод не сверен с видео, в карточке честно стоит «уточняется».',
+  },
+];
+---
+
+<BaseLayout
+  title={project.name}
+  description="Emotion in Context — учебный словарь эмотивной лексики английского языка по сериалу Desperate Housewives (S01E02–S01E04): 12 разобранных примеров, карта эмоций и самопроверка."
+>
+  <!-- ───────────────────────────── Hero ───────────────────────────── -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy fade-up">
+        <p class="eyebrow">Словарь эмотивной лексики · {project.corpusShort}</p>
+        <h1 class="hero__title">
+          <span class="hero__line">Эмоция</span>
+          <span class="hero__line"><em>в контексте</em></span>
+        </h1>
+        <p class="hero__lede">
+          Как английский язык называет чувства, прячет их в образах и доверяет
+          контексту. <strong>{stats.total} разобранных реплик</strong> из первых
+          эпизодов — от прямой ярости <span lang="en">furious</span> до тонущей
+          женщины в поисках спасательного круга.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={withBase('/dictionary/')}>
+            Открыть словарь
+            <Icon name="arrow-right" />
+          </a>
+          <a class="btn btn--ghost" href={withBase('/practice/')}>
+            Проверить себя
+          </a>
+        </div>
+        <div class="hero__meta" aria-label="Ключевые параметры выборки">
+          <span>{stats.total} карточек</span>
+          <span>{stats.types} способа выражения</span>
+          <span>{stats.emotions} категорий эмоций</span>
+          <span>{project.corpusShort}</span>
+        </div>
+      </div>
+
+      <div class="hero__stage fade-up fade-up--delay" aria-label={`Пример карточки: ${specimen.expression}`}>
+        <span class="hero__shape hero__shape--one" aria-hidden="true"></span>
+        <span class="hero__shape hero__shape--two" aria-hidden="true"></span>
+
+        <div class="hero__float hero__float--top" aria-hidden="true">
+          <span class="hero__float-k">путь анализа</span>
+          <span class="hero__float-v">ситуация → оценка → эмоция → слово</span>
+        </div>
+
+        <article class="specimen" data-emotion={specimen.emotion} data-type={specimen.type}>
+          <div class="specimen__top">
+            <span>{episodeCode(specimen.season, specimen.episode)} · {taxonomy.sceneTypes[specimen.sceneType].toLowerCase()}</span>
+            <span class="specimen__num">{pad2(specimen.order)} / {stats.total}</span>
+          </div>
+          <p class="specimen__kicker">{specimenType.label}</p>
+          <h2 class="specimen__expr">{specimen.expression}</h2>
+          <p class="specimen__trans">{specimen.translationRu}</p>
+          <blockquote class="specimen__quote">
+            <p lang="en">{specimen.quoteEn}</p>
+            <cite>{specimen.speaker} · {specimen.speakerNote}</cite>
+          </blockquote>
+          <div class="specimen__foot">
+            <EmotionPill emotion={specimen.emotion} />
+            <span class="specimen__mini">
+              интенсивность
+              <IntensityMeter value={specimen.intensity} />
+              <strong>{specimen.intensity}/5</strong>
+            </span>
+          </div>
+        </article>
+
+        <div class="hero__float hero__float--bottom" aria-hidden="true">
+          <span class="hero__float-k">эмоция</span>
+          <span class="hero__float-v">{specimenEmotion.label.toLowerCase()}</span>
+        </div>
+
+        <div class="hero__seal" aria-hidden="true">
+          <span><b>{stats.total}</b>карточек<br />демо</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Статистика ─────────────────────────── -->
+  <section aria-label="Выборка в цифрах" class="container">
+    <div class="stat-strip">
+      <div class="stat">
+        <div class="stat__value">{stats.total} <small>из 80–120</small></div>
+        <div class="stat__label">карточек в открытой демо-выборке; полный корпус — цель проекта</div>
+      </div>
+      <div class="stat">
+        <div class="stat__value">{stats.types} <small>способа</small></div>
+        <div class="stat__label">прямое называние, оценка, образ и контекст</div>
+      </div>
+      <div class="stat">
+        <div class="stat__value">{stats.emotions} <small>категорий</small></div>
+        <div class="stat__label">от гнева и страха до вины, смущения и любви</div>
+      </div>
+      <div class="stat">
+        <div class="stat__value">{stats.episodes} <small>эпизода</small></div>
+        <div class="stat__label">S01E02–S01E04, диалоги и голос за кадром</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── Анатомия примера ─────────────────────── -->
+  <section class="section" id="anatomy">
+    <div class="container anatomy">
+      <div class="anatomy__intro">
+        <p class="eyebrow">Анатомия примера</p>
+        <h2 class="section-head__title">От ситуации к слову — и обратно</h2>
+        <p class="lede" style="margin-top: 1rem">
+          Одно и то же чувство можно назвать прямо, оценить, спрятать в метафору
+          или оставить на догадку собеседнику. Мы раскладываем каждую реплику
+          на четыре шага, чтобы увидеть, где именно рождается эмоция.
+        </p>
+
+        <div class="anatomy__quote">
+          <TypeBadge type={anatomy.type} />
+          <EmotionPill emotion={anatomy.emotion} />
+          <span>{episodeCode(anatomy.season, anatomy.episode)} · {anatomy.speaker}</span>
+        </div>
+
+        <blockquote class="specimen__quote" data-emotion={anatomy.emotion}>
+          <p lang="en">{anatomy.quoteEn}</p>
+          <cite style="color: var(--muted); font-family: var(--font-sans); font-size: 0.76rem; font-style: normal; display: block; margin-top: 0.5rem">
+            {anatomy.quoteRu}
+          </cite>
+        </blockquote>
+
+        <div class="anatomy__note">
+          <span aria-hidden="true" style="color: var(--accent-ink); font-family: var(--font-serif); font-size: 1.4rem; line-height: 1">“</span>
+          <p>
+            <strong>Слова эмоции нет.</strong> Но контекст — нелепая ситуация и
+            просьба «без шуток» — подсказывает: Сьюзан смущена и ещё не готова
+            смеяться над собой. Перед нами {anatomyEmotion.label.toLowerCase()}.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-top: 1.5rem">
+          <a class="link-arrow" href={withBase(`/dictionary/${anatomy.id}/`)}>
+            Разобрать карточку целиком <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <ChainDiagram card={anatomy} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────────── Четыре способа ─────────────────────────── -->
+  <section class="section section--band" id="ways">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Типология</p>
+          <h2 class="section-head__title">Четыре способа, которыми язык говорит о чувствах</h2>
+        </div>
+        <div class="section-head__text">
+          <p>
+            Один и тот же эмоциональный смысл может быть назван словом, собран из
+            оценки, нарисован метафорой или вычитан из ситуации. Выберите способ —
+            словарь отфильтруется.
+          </p>
+        </div>
+      </div>
+
+      <div class="type-grid">
+        {taxonomy.types.map((type, index) => (
+          <a
+            class="type-card"
+            href={withBase(`/dictionary/?type=${type.key}`)}
+            data-type={type.key}
+          >
+            <div class="type-card__top">
+              <span class="type-card__num">{pad2(index + 1)}</span>
+              <span class="type-card__count">
+                {stats.byType[type.key]} {stats.byType[type.key] === 1 ? 'пример' : stats.byType[type.key] < 5 ? 'примера' : 'примеров'}
+              </span>
+            </div>
+            <h3 class="type-card__title">{type.label}</h3>
+            <p class="type-card__question">{type.question}</p>
+            <p class="type-card__text">{type.description}</p>
+            <span class="type-card__more">
+              Смотреть примеры <Icon name="arrow-up-right" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── Избранные карточки ───────────────────── -->
+  <section class="section" id="featured">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Избранное</p>
+          <h2 class="section-head__title">Три входа в словарь</h2>
+        </div>
+        <div class="section-head__text">
+          <p>
+            Начните с этих примеров: ярость, названная прямо; отчаяние, спрятанное
+            в развёрнутой метафоре; и любовь, оправдывающая себя афоризмом.
+          </p>
+          <div style="margin-top: 1rem">
+            <a class="link-arrow" href={withBase('/dictionary/')}>
+              Все {stats.total} карточек <Icon name="arrow-right" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-grid">
+        {featuredCards.map((card) => (
+          <CardTile card={card} featured headingLevel="h3" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── Выборка в цифрах ─────────────────────── -->
+  <section class="section section--tight" id="data-preview">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Демо-выборка в цифрах</p>
+          <h2 class="section-head__title">Что уже размечено</h2>
+        </div>
+        <div class="section-head__text">
+          <p>
+            Это предварительные экспертные оценки команды на старте проекта, а не
+            окончательная статистика. После двойного кодирования и сверки значения
+            будут уточнены.
+          </p>
+        </div>
+      </div>
+
+      <div class="data-panels">
+        <div class="data-panel">
+          <h3 class="data-panel__title">По категориям эмоций</h3>
+          <div class="bar-list">
+            {taxonomy.emotions.map((emotion) => {
+              const count = stats.byEmotion[emotion.key];
+              return (
+                <div class="bar-row" data-emotion={emotion.key}>
+                  <span class="bar-row__label">{emotion.label}</span>
+                  <span class="bar-row__track" aria-hidden="true">
+                    <span class="bar-row__fill" style={`--pct:${pct(count)}%;--fill:var(--emotion)`}></span>
+                  </span>
+                  <span class="bar-row__val">{count}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="data-panel">
+          <h3 class="data-panel__title">По способу выражения</h3>
+          <div class="bar-list">
+            {taxonomy.types.map((type) => {
+              const count = stats.byType[type.key];
+              return (
+                <div class="bar-row" data-type={type.key}>
+                  <span class="bar-row__label">{type.shortLabel}</span>
+                  <span class="bar-row__track" aria-hidden="true">
+                    <span class="bar-row__fill" style={`--pct:${pct(count)}%;--fill:var(--type-color)`}></span>
+                  </span>
+                  <span class="bar-row__val">{count}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div class="callout" style="margin-top: 1.25rem">
+            <strong>Почему образов больше всего?</strong> В голосе за кадром и
+            диалогах герои часто описывают чувство через сцену или вещь: тонущая
+            женщина, спасательный круг, вырванные волосы.
+          </div>
+          <div class="btn-row" style="margin-top: 1.1rem">
+            <a class="btn btn--ghost btn--sm" href={withBase('/map/')}>Карта эмоций</a>
+            <a class="btn btn--ghost btn--sm" href={withBase('/data/')}>Скачать данные</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────── Метод ────────────────────────────── -->
+  <section class="section" id="method-preview">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Как мы работаем</p>
+          <h2 class="section-head__title">Четыре шага от реплики к карточке</h2>
+        </div>
+        <div class="section-head__text">
+          <p>
+            Проект соединяет корпусный анализ, теорию метафоры и оценку
+            достоверности разметки. Подробности, ограничения и этические правила —
+            в разделе «Методика».
+          </p>
+          <div style="margin-top: 1rem">
+            <a class="link-arrow" href={withBase('/method/')}>
+              Методика и ограничения <Icon name="arrow-right" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <ol class="steps">
+        {methodSteps.map((step) => (
+          <li class="method-step">
+            <span class="method-step__num">{step.n}</span>
+            <h3 class="method-step__title">{step.title}</h3>
+            <p class="method-step__text">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="callout" style="margin-top: 1.5rem">
+        <strong>Демо-статус.</strong> Сейчас опубликовано {stats.total} карточек из
+        целевых 80–120. Цитаты и говорящие сверены с транскриптами; таймкоды
+        появятся после сверки с видео. Все оценки интенсивности и валентности —
+        предварительные.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── CTA ────────────────────────────── -->
+
+  <section class="container" aria-label="Перейти к самопроверке">
+    <div class="cta-band">
+      <div class="cta-band__content">
+        <span class="cta-band__eyebrow">Самопроверка · 5 вопросов</span>
+        <h2 class="cta-band__title">Слышите ли вы эмоцию, когда её не называют?</h2>
+        <p class="cta-band__text">
+          Пять коротких вопросов о цитатах, образах и контексте. Без таймера,
+          оценок и регистрации: после каждого ответа — объяснение и ссылка на
+          карточку.
+        </p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn--primary" href={withBase('/practice/')}>
+          Начать самопроверку <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn--ghost" href={withBase('/about/')}>О проекте</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

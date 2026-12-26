@@ -1,0 +1,351 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import CardTile from '../../components/CardTile.astro';
+import { cards, stats, taxonomy, searchText } from '../../lib/data';
+import { episodeCode, withBase } from '../../lib/url';
+
+const title = 'Словарь';
+const description =
+  'Словарь эмотивной лексики английского языка: 12 разобранных примеров из S01E02–S01E04 сериала Desperate Housewives. Поиск, фильтры по эмоциям, способам выражения и эпизодам.';
+
+const sortOptions = [
+  { value: 'order', label: 'По порядку в словаре' },
+  { value: 'intensity-desc', label: 'Сначала сильные эмоции' },
+  { value: 'intensity-asc', label: 'Сначала сдержанные эмоции' },
+  { value: 'valence-asc', label: 'Сначала отрицательные' },
+  { value: 'valence-desc', label: 'Сначала положительные' },
+  { value: 'alpha', label: 'По алфавиту выражения' },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="page-head">
+    <div class="container">
+      <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumbs">
+          <li><a href={withBase('/')}>Главная</a></li>
+          <li><span aria-current="page">Словарь</span></li>
+        </ol>
+      </nav>
+      <div class="page-head__row">
+        <div>
+          <p class="eyebrow">Словарь · {stats.total} карточек</p>
+          <h1 class="page-head__title">Словарь эмоций <em>в контексте</em></h1>
+          <p class="page-head__lede">
+            Найдите выражение, эмоцию или автора реплики. Фильтры помогут увидеть,
+            какими разными способами язык говорит об одном и том же чувстве.
+          </p>
+        </div>
+        <div class="page-head__aside">
+          <span class="demo-badge">Демо-выборка · {stats.total} из 80–120</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container" id="dictionary" aria-label="Каталог карточек">
+    <noscript>
+      <p class="notice" style="margin-bottom: 1rem">
+        <strong>JavaScript отключён.</strong> Поиск, фильтры и сортировка не
+        работают, но все {stats.total} карточек доступны ниже.
+      </p>
+    </noscript>
+
+    <form class="dict-toolbar" id="dict-toolbar" role="search" aria-label="Поиск и фильтры словаря">
+      <div>
+        <label class="field-label" for="dict-search">Поиск по словарю</label>
+        <div class="search-control">
+          <Icon name="search" />
+          <input
+            id="dict-search"
+            name="q"
+            type="search"
+            placeholder="Например: furious, страх, Линетт, метафора…"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="search-hint"
+          />
+          <span class="search-hint" id="search-hint" aria-hidden="true"><kbd>/</kbd></span>
+        </div>
+        <span class="sr-only" id="search-key-hint">Нажмите косую черту, чтобы перейти к поиску.</span>
+      </div>
+
+      <fieldset class="filter-types">
+        <legend class="field-label">Способ выражения</legend>
+        <div class="chip-row" id="type-chips">
+          <button class="chip" type="button" data-filter-type="all" aria-pressed="true">
+            Все <span class="chip__count">{stats.total}</span>
+          </button>
+          {taxonomy.types.map((type) => (
+            <button
+              class="chip"
+              type="button"
+              data-filter-type={type.key}
+              data-type={type.key}
+              aria-pressed="false"
+            >
+              {type.shortLabel} <span class="chip__count">{stats.byType[type.key]}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="filter-row">
+        <div class="field">
+          <label class="field-label" for="filter-emotion">Эмоция</label>
+          <div class="select-wrap">
+            <select id="filter-emotion" name="emotion">
+              <option value="all">Все категории</option>
+              {taxonomy.emotions.map((emotion) => (
+                <option value={emotion.key}>{emotion.label}</option>
+              ))}
+            </select>
+            <Icon name="chevron-down" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-episode">Эпизод</label>
+          <div class="select-wrap">
+            <select id="filter-episode" name="episode">
+              <option value="all">Все эпизоды</option>
+              {stats.byEpisode.map(({ episode }) => (
+                <option value={episode}>{episodeCode(1, episode)}</option>
+              ))}
+            </select>
+            <Icon name="chevron-down" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-sort">Сортировка</label>
+          <div class="select-wrap">
+            <select id="filter-sort" name="sort">
+              {sortOptions.map((option) => (
+                <option value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <Icon name="chevron-down" />
+          </div>
+        </div>
+
+        <button class="btn btn--ghost" type="button" id="filter-reset" disabled>
+          <Icon name="reset" size={18} /> Сбросить
+        </button>
+      </div>
+    </form>
+
+    <div class="results-bar">
+      <p aria-live="polite" id="results-status">
+        Показано <span class="results-count" id="results-count">{stats.total}</span>
+        из {stats.total} карточек
+      </p>
+      <div class="results-bar__links">
+        <a class="link-arrow" href={withBase('/map/')}>Карта эмоций <Icon name="arrow-right" size={16} /></a>
+        <a class="link-arrow" href={withBase('/practice/')}>Самопроверка <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+
+    <div class="dictionary-grid" id="dictionary-grid">
+      {cards.map((card) => (
+        <CardTile
+          card={card}
+          headingLevel="h2"
+          data-card-id={card.id}
+          data-type={card.type}
+          data-emotion={card.emotion}
+          data-episode={card.episode}
+          data-intensity={card.intensity}
+          data-valence={card.valence}
+          data-order={card.order}
+          data-expression={card.expression}
+          data-search={searchText(card)}
+        />
+      ))}
+    </div>
+
+    <div class="empty-state" id="dict-empty" hidden>
+      <span class="empty-state__mark" aria-hidden="true">“</span>
+      <h2>Ничего не нашлось</h2>
+      <p>
+        Попробуйте изменить запрос или снять часть фильтров. Например, поиск
+        понимает и русские, и английские слова.
+      </p>
+      <button class="btn btn--primary btn--sm" type="button" data-reset-all>
+        <Icon name="reset" size={16} /> Сбросить фильтры
+      </button>
+    </div>
+
+    <div class="callout dict-footnote">
+      <strong>Что означают пометки?</strong> «Прямое», «Оценка», «Образ» и
+      «Контекст» — способы выражения эмоции. Число 1–5 — предварительная
+      экспертная оценка интенсивности. У всех карточек сейчас статус{' '}
+      <code>demo</code>: цитаты и говорящие сверены с транскриптами, таймкоды
+      ожидают сверки с видео.
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('dict-toolbar') as HTMLFormElement | null;
+  const grid = document.getElementById('dictionary-grid');
+  const searchInput = document.getElementById('dict-search') as HTMLInputElement | null;
+  const emotionSelect = document.getElementById('filter-emotion') as HTMLSelectElement | null;
+  const episodeSelect = document.getElementById('filter-episode') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('filter-sort') as HTMLSelectElement | null;
+  const countEl = document.getElementById('results-count');
+  const emptyEl = document.getElementById('dict-empty');
+  const resetBtn = document.getElementById('filter-reset') as HTMLButtonElement | null;
+  const typeChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-type]'));
+
+  if (form && grid && searchInput && emotionSelect && episodeSelect && sortSelect && countEl && emptyEl) {
+    const allCards = Array.from(grid.querySelectorAll<HTMLElement>('.card-tile'));
+    const total = allCards.length;
+    const validTypes = new Set(['all', ...typeChips.map((chip) => chip.dataset.filterType || '').filter((v) => v !== 'all')]);
+    const validSorts = new Set(Array.from(sortSelect.options).map((o) => o.value));
+    const validEmotions = new Set(Array.from(emotionSelect.options).map((o) => o.value));
+    const validEpisodes = new Set(Array.from(episodeSelect.options).map((o) => o.value));
+    let activeType = 'all';
+    let searchTimer = 0;
+
+    const normalize = (value: string) => value.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+
+    const syncUrl = () => {
+      const params = new URLSearchParams();
+      const query = searchInput.value.trim();
+      if (query) params.set('q', query);
+      if (activeType !== 'all') params.set('type', activeType);
+      if (emotionSelect.value !== 'all') params.set('emotion', emotionSelect.value);
+      if (episodeSelect.value !== 'all') params.set('episode', episodeSelect.value);
+      if (sortSelect.value !== 'order') params.set('sort', sortSelect.value);
+      const next = params.toString();
+      const url = new URL(window.location.href);
+      url.search = next ? `?${next}` : '';
+      window.history.replaceState(null, '', url);
+    };
+
+    const sortCards = () => {
+      const sort = sortSelect.value;
+      const sorted = [...allCards].sort((a, b) => {
+        const num = (el: HTMLElement, key: string) => Number(el.dataset[key] ?? 0);
+        switch (sort) {
+          case 'intensity-desc':
+            return num(b, 'intensity') - num(a, 'intensity') || num(a, 'order') - num(b, 'order');
+          case 'intensity-asc':
+            return num(a, 'intensity') - num(b, 'intensity') || num(a, 'order') - num(b, 'order');
+          case 'valence-asc':
+            return num(a, 'valence') - num(b, 'valence') || num(a, 'order') - num(b, 'order');
+          case 'valence-desc':
+            return num(b, 'valence') - num(a, 'valence') || num(a, 'order') - num(b, 'order');
+          case 'alpha':
+            return (a.dataset.expression || '').localeCompare(b.dataset.expression || '', 'en');
+          default:
+            return num(a, 'order') - num(b, 'order');
+        }
+      });
+      for (const card of sorted) grid.appendChild(card);
+    };
+
+    const applyFilters = () => {
+      const tokens = normalize(searchInput.value).split(' ').filter(Boolean);
+      const emotion = emotionSelect.value;
+      const episode = episodeSelect.value;
+      let visible = 0;
+
+      for (const card of allCards) {
+        const haystack = card.dataset.search || '';
+        const matchesQuery = tokens.every((token) => haystack.includes(token));
+        const matchesType = activeType === 'all' || card.dataset.type === activeType;
+        const matchesEmotion = emotion === 'all' || card.dataset.emotion === emotion;
+        const matchesEpisode = episode === 'all' || card.dataset.episode === episode;
+        const show = matchesQuery && matchesType && matchesEmotion && matchesEpisode;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      sortCards();
+      countEl.textContent = String(visible);
+      emptyEl.hidden = visible !== 0;
+      const hasFilters =
+        Boolean(searchInput.value.trim()) ||
+        activeType !== 'all' ||
+        emotion !== 'all' ||
+        episode !== 'all' ||
+        sortSelect.value !== 'order';
+      if (resetBtn) resetBtn.disabled = !hasFilters;
+      syncUrl();
+    };
+
+    const setType = (nextType: string) => {
+      activeType = validTypes.has(nextType) ? nextType : 'all';
+      for (const chip of typeChips) {
+        chip.setAttribute('aria-pressed', String((chip.dataset.filterType || 'all') === activeType));
+      }
+    };
+
+    const resetAll = () => {
+      searchInput.value = '';
+      emotionSelect.value = 'all';
+      episodeSelect.value = 'all';
+      sortSelect.value = 'order';
+      setType('all');
+      applyFilters();
+      searchInput.focus();
+    };
+
+    // Восстанавливаем состояние из URL
+    const params = new URLSearchParams(window.location.search);
+    const queryParam = params.get('q') || '';
+    const typeParam = params.get('type') || 'all';
+    const emotionParam = params.get('emotion') || 'all';
+    const episodeParam = params.get('episode') || 'all';
+    const sortParam = params.get('sort') || 'order';
+    searchInput.value = queryParam;
+    setType(typeParam);
+    emotionSelect.value = validEmotions.has(emotionParam) ? emotionParam : 'all';
+    episodeSelect.value = validEpisodes.has(episodeParam) ? episodeParam : 'all';
+    sortSelect.value = validSorts.has(sortParam) ? sortParam : 'order';
+
+    // События
+    for (const chip of typeChips) {
+      chip.addEventListener('click', () => {
+        const next = chip.dataset.filterType || 'all';
+        setType(next);
+        applyFilters();
+      });
+    }
+
+    searchInput.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(applyFilters, 110);
+    });
+
+    for (const select of [emotionSelect, episodeSelect, sortSelect]) {
+      select.addEventListener('change', applyFilters);
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      applyFilters();
+    });
+
+    resetBtn?.addEventListener('click', resetAll);
+    document.querySelectorAll<HTMLButtonElement>('[data-reset-all]').forEach((btn) => {
+      btn.addEventListener('click', resetAll);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    });
+
+    applyFilters();
+  }
+</script>

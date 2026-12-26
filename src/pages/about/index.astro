@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { project, roles, teamNote, timeline } from '../../lib/content';
+import { stats } from '../../lib/data';
+import { withBase } from '../../lib/url';
+
+const title = 'О проекте';
+const description =
+  'Emotion in Context — учебный проект команды «Сириус.Лето»: словарь эмотивной лексики английского языка по сериалу Desperate Housewives, роли участников, наставник, сроки и этические принципы.';
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="page-head">
+    <div class="container">
+      <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumbs">
+          <li><a href={withBase('/')}>Главная</a></li>
+          <li><span aria-current="page">О проекте</span></li>
+        </ol>
+      </nav>
+      <div class="page-head__row">
+        <div>
+          <p class="eyebrow">{project.program} · {project.year}</p>
+          <h1 class="page-head__title">Семь школьников, один сериал и вопрос, <em>где прячется эмоция</em></h1>
+          <p class="page-head__lede">
+            «Emotion in Context» — исследовательский и одновременно учебный продукт:
+            словарь, карта эмоций, самопроверка и открытые данные о том, как
+            английская речь называет чувства и обходится без их названий.
+          </p>
+        </div>
+        <div class="page-head__aside">
+          <span class="demo-badge">Демо-выборка · {stats.total} карточек</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Паспорт -->
+  <section class="section--tight container" aria-labelledby="passport-title">
+    <div class="content-grid">
+      <div>
+        <p class="eyebrow">Паспорт проекта</p>
+        <h2 class="section-head__title" id="passport-title" style="font-size: var(--step-2)">Что мы делаем и для кого</h2>
+        <div class="prose" style="margin-top: 1rem">
+          <p>
+            Мы разбираем короткие реплики персонажей сериала{' '}
+            <em lang="en">Desperate Housewives</em> (сезон 1, эпизоды 02–04) и
+            показываем, какими способами английский язык передаёт эмоции: прямым
+            словом, оценкой, метафорой или контекстом. Каждый пример получает
+            перевод, описание сцены, прагматический комментарий и место на карте
+            «интенсивность × валентность».
+          </p>
+          <p>
+            Продукт адресован школьникам, студентам и преподавателям английского:
+            его можно использовать на уроках, в проектной работе и для
+            самостоятельной тренировки. Сайт статический, без регистрации и
+            рекламы; данные открыты для учебного использования.
+          </p>
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 class="aside-card__title">Карточка проекта</h2>
+        <dl class="aside-list">
+          <div class="aside-row"><dt>Программа</dt><dd>{project.program}</dd></div>
+          <div class="aside-row"><dt>Учебный год</dt><dd>{project.year}</dd></div>
+          <div class="aside-row"><dt>Заказчик</dt><dd>{project.customer}</dd></div>
+          <div class="aside-row"><dt>Наставник</dt><dd>{project.mentor}<br /><span class="small muted" style="font-weight:500">{project.mentorRole}</span></dd></div>
+          <div class="aside-row"><dt>Корпус</dt><dd>{project.corpus}</dd></div>
+          <div class="aside-row"><dt>Объём</dt><dd>{stats.total} сейчас · цель 80–120</dd></div>
+          <div class="aside-row"><dt>Формат</dt><dd>статический сайт, JSON, GitHub Pages</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Команда -->
+  <section class="section section--band" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Команда · 7 участников</p>
+          <h2 class="section-head__title" id="team-title">Кто за что отвечает</h2>
+        </div>
+        <div class="section-head__text">
+          <p>
+            В команде семь школьников из разных школ. Роли распределены так, чтобы
+            каждый этап — от отбора сцен до выпуска сайта — имел ответственного и
+            проверяющего.
+          </p>
+        </div>
+      </div>
+
+      <div class="role-grid">
+        {roles.map((role) => (
+          <article class:list={['role-card', role.lead && 'role-card--lead']}>
+            <div class="role-card__top">
+              <span>{role.code}</span>
+              <span>{role.zone}</span>
+            </div>
+            <h3>{role.title}</h3>
+            <p>{role.tasks}</p>
+            {role.lead && <span class="role-card__tag">дизайн продукта и вёрстка сайта</span>}
+          </article>
+        ))}
+      </div>
+
+      <div class="role-grid" style="margin-top: 1rem">
+        <article class="role-card" style="grid-column: 1 / -1; border-style: dashed">
+          <div class="role-card__top">
+            <span>Наставник</span>
+            <span>научное руководство</span>
+          </div>
+          <h3>{project.mentor}</h3>
+          <p>
+            Студентка НИУ МГСУ. Помогает с исследовательским вопросом, утверждает
+            список сцен и чувствительные цитаты, проверяет методику и итоговые
+            материалы.
+          </p>
+        </article>
+      </div>
+
+      <div class="callout" style="margin-top: 1.25rem">
+        <strong>Почему только коды?</strong> {teamNote}
+      </div>
+    </div>
+  </section>
+
+  <!-- Календарь -->
+  <section class="section" aria-labelledby="timeline-title">
+    <div class="container content-grid">
+      <div>
+        <p class="eyebrow">Календарь · 2027</p>
+        <h2 class="section-head__title" id="timeline-title" style="font-size: var(--step-3)">Ключевые сроки</h2>
+        <p class="lede" style="margin-top: 1rem; max-width: 44rem">
+          Проект идёт в 2026–2027 учебном году. Ниже — ориентиры по этапам
+          регионального трека «Сириус.Лето»; точные даты объявляются
+          организаторами.
+        </p>
+
+        <ol class="timeline">
+          {timeline.map((item) => (
+            <li>
+              <time datetime="2027">{item.when}</time>
+              <div>
+                <strong>{item.title}</strong>
+                <span>{item.detail}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <aside class="content-aside" aria-label="Этап проекта">
+        <div class="aside-card">
+          <h2 class="aside-card__title">Где мы сейчас</h2>
+          <p class="small" style="color: var(--ink-2); line-height: 1.6">
+            Собрана демо-выборка из {stats.total} карточек, запущены словарь, карта
+            эмоций и самопроверка. Впереди — расширение корпуса до 80–120 примеров,
+            двойное кодирование, сверка таймкодов с видео и итоговый отчёт.
+          </p>
+          <div class="aside-actions" style="margin-top: 1rem">
+            <a class="btn btn--ghost btn--sm" href={withBase('/method/')}>
+              Методика и ограничения
+            </a>
+            <a class="btn btn--ghost btn--sm" href={withBase('/data/')}>
+              <Icon name="download" size={16} /> Открытые данные
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Принципы -->
+  <section class="section section--band" aria-labelledby="principles-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Принципы</p>
+          <h2 class="section-head__title" id="principles-title">Как мы работаем с материалом и людьми</h2>
+        </div>
+      </div>
+      <div class="role-grid" style="margin-top: 0">
+        <article class="info-card info-card--accent">
+          <h3>Минимум чужого контента</h3>
+          <p>
+            Только короткие текстовые цитаты с указанием сезона, эпизода и
+            говорящего. Никаких кадров, постеров, логотипов, видео и аудио.
+            Сцены 18+ исключены; чувствительные цитаты утверждает наставник.
+          </p>
+        </article>
+        <article class="info-card info-card--teal">
+          <h3>Бережное отношение к данным</h3>
+          <p>
+            Имена и школы несовершеннолетних не публикуются. На сайте — только
+            роли и коды. Опросы и самопроверка анонимны, без отправки ответов на
+            сервер, cookies и трекеров.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Честность о статусе</h3>
+          <p>
+            Мы помечаем демо-выборку, предварительные оценки и несверенные
+            таймкоды. Ограничения и исправления описываем открыто — в методике и
+            в истории версий данных.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Финал -->
+  <section class="container" aria-label="Перейти к материалам">
+    <div class="cta-band">
+      <div class="cta-band__content">
+        <span class="cta-band__eyebrow">Материалы проекта</span>
+        <h2 class="cta-band__title">Начните со словаря или загляните в данные</h2>
+        <p class="cta-band__text">
+          Все {stats.total} карточек доступны с переводами, разбором и пометками
+          проверки. JSON и CSV можно скачать для собственных учебных задач по
+          лицензии CC BY 4.0.
+        </p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn--primary" href={withBase('/dictionary/')}>
+          Открыть словарь <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn--ghost" href={withBase('/data/')}>Данные и лицензии</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+import { getType, taxonomy } from '../lib/data';
+import type { TypeKey } from '../lib/types';
+
+interface Props {
+  type: TypeKey;
+  short?: boolean;
+  withNum?: boolean;
+  class?: string;
+}
+const { type, short = false, withNum = true, class: className } = Astro.props;
+const meta = getType(type);
+const index = taxonomy.types.findIndex((t) => t.key === type) + 1;
+const num = String(Math.max(index, 1)).padStart(2, '0');
+---
+<span class:list={['type-badge', className]} data-type={type}>
+  {withNum && <span class="type-badge__num">{num}</span>}
+  {short ? meta.shortLabel : meta.label}
+</span>

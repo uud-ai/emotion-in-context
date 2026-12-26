@@ -1,0 +1,81 @@
+{
+  "title": "Самопроверка",
+  "intro": "Пять вопросов о том, как эмоция прячется в словах, образах и контексте. Без таймера и оценок: после каждого ответа — объяснение и ссылка на карточку.",
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "Чувство за образом",
+      "prompt": "Какую эмоцию передаёт реплика Сьюзан?",
+      "quote": "I can’t believe she wormed her way in.",
+      "quoteRu": "Не могу поверить, что она умудрилась втереться и пролезть сюда.",
+      "options": [
+        {"text": "Радость и облегчение", "correct": false},
+        {"text": "Страх и растерянность", "correct": false},
+        {"text": "Возмущение и обиду", "correct": true},
+        {"text": "Безразличие", "correct": false}
+      ],
+      "explanation": "Прямого слова эмоции нет: чувство передают идиома worm one’s way in («втереться») и рамка I can’t believe… — возмущение. Образ червя добавляет оттенок брезгливости.",
+      "cardId": "wormed-her-way-in"
+    },
+    {
+      "id": "q2",
+      "kind": "Образное выражение",
+      "prompt": "Линетт говорит, что сыновья заставляют её tear her hair out. Что это значит?",
+      "quote": "…when they’re not making me want to tear my hair out, they’re actually really sweet.",
+      "quoteRu": "…когда они не заставляют меня рвать на себе волосы, они на самом деле очень милые.",
+      "options": [
+        {"text": "Она в крайнем раздражении и отчаянии", "correct": true},
+        {"text": "Она срывает злость на детях", "correct": false},
+        {"text": "Она очень счастлива", "correct": false},
+        {"text": "Она буквально хочет причинить себе вред", "correct": false}
+      ],
+      "explanation": "Tear one’s hair out — гиперболическая идиома «быть в крайнем раздражении, рвать на себе волосы». Продолжение really sweet показывает, что это не буквальное намерение, а способ выразить истощение и нежность одновременно.",
+      "cardId": "tear-my-hair-out"
+    },
+    {
+      "id": "q3",
+      "kind": "Контекст",
+      "prompt": "Сьюзан говорит Майку: «I’m nowhere near ready to laugh about it, so please, no jokes». Какое чувство она испытывает?",
+      "quote": "I’m nowhere near ready to laugh about it, so please, no jokes.",
+      "quoteRu": "Я совсем не готова над этим смеяться, так что, пожалуйста, без шуток.",
+      "options": [
+        {"text": "Гнев и желание отомстить", "correct": false},
+        {"text": "Смущение и уязвимость", "correct": true},
+        {"text": "Радость и благодарность", "correct": false},
+        {"text": "Скуку", "correct": false}
+      ],
+      "explanation": "Названия эмоции в реплике нет. Стыд и уязвимость считываются из ситуации (Сьюзан попала в нелепое положение на глазах у Майка) и прагматики просьбы: она просит не шутить, потому что ещё не пережила неловкость.",
+      "cardId": "nowhere-near-ready-to-laugh"
+    },
+    {
+      "id": "q4",
+      "kind": "Метафора",
+      "prompt": "Какая картина лежит в основе фразы «Gabrielle was a drowning woman desperately in search of a life raft»?",
+      "quote": "Gabrielle was a drowning woman desperately in search of a life raft.",
+      "quoteRu": "Габриэль — тонущая женщина, отчаянно ищущая спасательный круг.",
+      "options": [
+        {"text": "Пожар в доме и борьба с огнём", "correct": false},
+        {"text": "Война и погоня", "correct": false},
+        {"text": "Путешествие на поезде", "correct": false},
+        {"text": "Кораблекрушение и спасение на воде", "correct": true}
+      ],
+      "explanation": "Drowning woman, in search of a life raft — цепочка водных образов: Габриэль тонет в несчастливой жизни, а «спасательный круг» (садовник Джон) оказывается опасным выходом.",
+      "cardId": "drowning-woman"
+    },
+    {
+      "id": "q5",
+      "kind": "Прямое называние",
+      "prompt": "В реплике «I hate that I’m turning you into a little thief» слово hate выражает…",
+      "quote": "I hate that I’m turning you into a little thief.",
+      "quoteRu": "Ненавижу то, что превращаю тебя в маленькую воровку.",
+      "options": [
+        {"text": "Ненависть к дочери", "correct": false},
+        {"text": "Страх перед полицией", "correct": false},
+        {"text": "Вину и недовольство собой", "correct": true},
+        {"text": "Радость от приключения", "correct": false}
+      ],
+      "explanation": "Конструкция I hate that… выражает неприязнь к ситуации или собственному поступку, а не ненависть к человеку. Сьюзан стыдно, что она втягивает Джули в кражу, и она тут же оправдывается: «It’s our measuring cup».",
+      "cardId": "hate-that"
+    }
+  ]
+}

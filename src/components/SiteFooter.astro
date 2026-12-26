@@ -1,0 +1,56 @@
+---
+import { withBase } from '../lib/url';
+import Icon from './Icon.astro';
+
+const year = '2026–2027';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="brand" href={withBase('/')} aria-label="Emotion in Context — на главную">
+          <span class="brand__mark" aria-hidden="true">“</span>
+          <span class="brand__text" style="display:flex">
+            <span class="brand__name">Emotion in Context</span>
+            <span class="brand__tag">словарь эмотивной лексики</span>
+          </span>
+        </a>
+        <p>
+          Учебный исследовательский проект команды «Сириус.Лето»: как английский язык
+          называет эмоции, прячет их в образах и доверяет контексту.
+        </p>
+        <p class="site-footer__note">
+          Desperate Housewives © ABC Studios / Touchstone Television. Короткие цитаты
+          приводятся в учебных и исследовательских целях; видео, аудио, кадры и логотип
+          сериала не используются. Сайт не аффилирован с правообладателями.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="footer-title">Разделы</h2>
+        <ul class="footer-links">
+          <li><a href={withBase('/dictionary/')}>Словарь</a></li>
+          <li><a href={withBase('/map/')}>Карта эмоций</a></li>
+          <li><a href={withBase('/practice/')}>Самопроверка</a></li>
+          <li><a href={withBase('/method/')}>Методика и ограничения</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-title">Материалы</h2>
+        <ul class="footer-links">
+          <li><a href={withBase('/about/')}>О проекте и команде</a></li>
+          <li><a href={withBase('/data/')}>Данные и лицензии</a></li>
+          <li><a href={withBase('/data/cards.json')}><Icon name="download" size={14} style="display:inline;vertical-align:-2px" /> JSON</a></li>
+          <li><a href={withBase('/data/cards.csv')}><Icon name="download" size={14} style="display:inline;vertical-align:-2px" /> CSV</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <span>© {year} команда проекта «Emotion in Context» · «Сириус.Лето»</span>
+      <span>Тексты и данные — CC BY 4.0 · Код — MIT · Без cookies и трекеров</span>
+    </div>
+  </div>
+</footer>

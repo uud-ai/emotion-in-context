@@ -1,0 +1,55 @@
+---
+import type { Card } from '../lib/types';
+import { getEmotion, getType } from '../lib/data';
+import { episodeCode, withBase } from '../lib/url';
+import Icon from './Icon.astro';
+import IntensityMeter from './IntensityMeter.astro';
+
+interface Props {
+  card: Card;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  featured?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { card, headingLevel = 'h3', featured = false, class: className, ...attrs } = Astro.props;
+const Heading = headingLevel;
+const emotion = getEmotion(card.emotion);
+const type = getType(card.type);
+const href = withBase(`/dictionary/${card.id}/`);
+const ep = episodeCode(card.season, card.episode);
+---
+
+<article
+  class:list={['card-tile', featured && 'card-tile--featured', className]}
+  data-emotion={card.emotion}
+  data-type={card.type}
+  data-card-id={card.id}
+  {...attrs}
+>
+  <div class="card-tile__top">
+    <span class="card-tile__ep">{ep} · {card.sceneType === 'voiceover' ? 'голос за кадром' : 'диалог'}</span>
+    <span class="card-tile__type">{type.shortLabel}</span>
+  </div>
+
+  <Heading class="card-tile__title">
+    <a class="card-tile__link" href={href}>{card.expression}</a>
+  </Heading>
+  <p class="card-tile__translation">{card.translationRu}</p>
+
+  <blockquote class="card-tile__quote">
+    <p lang="en">{card.quoteEn}</p>
+  </blockquote>
+
+  <div class="card-tile__footer">
+    <span class="pill emotion-pill card-tile__emotion">
+      <span class="pill__dot" aria-hidden="true"></span>{emotion.shortLabel}
+    </span>
+    <span class="card-tile__intensity" title="Предварительная оценка интенсивности">
+      <span class="sr-only">Интенсивность: </span>
+      <IntensityMeter value={card.intensity} />
+      <span class="card-tile__intensity-num" aria-hidden="true">{card.intensity}/5</span>
+    </span>
+    <span class="card-tile__more" aria-hidden="true">Открыть <Icon name="arrow-up-right" size={16} /></span>
+  </div>
+</article>

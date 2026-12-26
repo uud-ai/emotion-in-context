@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="Страница не найдена"
+  description="Запрошенная страница не найдена. Вернитесь к словарю эмотивной лексики или на главную страницу."
+  noindex
+>
+  <section class="error-page container">
+    <p class="eyebrow eyebrow--plain" style="justify-content:center">Ошибка 404</p>
+    <p class="error-page__code" aria-hidden="true">404</p>
+    <h1>Эта страница не вошла в словарь</h1>
+    <p>
+      Возможно, ссылка устарела или в адресе опечатка. Попробуйте вернуться на
+      главную или найти нужный пример в словаре.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href={withBase('/dictionary/')}>
+        Открыть словарь <Icon name="arrow-right" />
+      </a>
+      <a class="btn btn--ghost" href={withBase('/')}>На главную</a>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:1.25rem">
+      <a class="link-arrow" href={withBase('/map/')}>Карта эмоций <Icon name="arrow-right" size={16} /></a>
+      <a class="link-arrow" href={withBase('/practice/')}>Самопроверка <Icon name="arrow-right" size={16} /></a>
+    </div>
+  </section>
+</BaseLayout>

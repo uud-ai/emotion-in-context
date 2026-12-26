@@ -1,0 +1,453 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import EmotionPill from '../../components/EmotionPill.astro';
+import TypeBadge from '../../components/TypeBadge.astro';
+import IntensityMeter from '../../components/IntensityMeter.astro';
+import { cards, stats, taxonomy } from '../../lib/data';
+import { pad2, withBase } from '../../lib/url';
+
+const title = 'Карта эмоций';
+const description =
+  'Интерактивная карта демо-выборки: интенсивность и валентность 12 эмотивных выражений из Desperate Housewives. Цвет точки — категория эмоции, размер — порядок в словаре.';
+
+// ── Геометрия графика ────────────────────────────────────────────────
+const W = 720;
+const H = 560;
+const plot = { left: 64, right: 694, top: 34, bottom: 496 };
+const R = 13;
+const MIN_DIST = 30;
+
+const xOf = (valence: number) => plot.left + ((valence + 1) / 2) * (plot.right - plot.left);
+const yOf = (intensity: number) => plot.bottom - ((intensity - 1) / 4) * (plot.bottom - plot.top);
+const clampY = (y: number) => Math.min(plot.bottom - R - 1, Math.max(plot.top + R + 1, y));
+
+const placed: { x: number; y: number }[] = [];
+const points = [...cards]
+  .map((card) => ({ card, x: xOf(card.valence), baseY: yOf(card.intensity), y: yOf(card.intensity) }))
+  .sort((a, b) => a.x - b.x || a.card.order - b.card.order)
+  .map((p) => {
+    const offsets = [0, -32, 32, -64, 64, -96, 96, -128, 128];
+    let y = clampY(p.baseY);
+    for (const off of offsets) {
+      const candidate = clampY(p.baseY + off);
+      if (placed.every((q) => Math.hypot(q.x - p.x, candidate - q.y) >= MIN_DIST)) {
+        y = candidate;
+        break;
+      }
+    }
+    placed.push({ x: p.x, y });
+    return { ...p, y };
+  })
+  .sort((a, b) => a.card.order - b.card.order);
+
+const xTicks = [-1, -0.5, 0, 0.5, 1];
+const yTicks = [1, 2, 3, 4, 5];
+const fmtTick = (v: number) => (v > 0 ? `+${String(v).replace('.', ',')}` : String(v).replace('-', '−').replace('.', ','));
+
+// ── Выбор по умолчанию и подписи ─────────────────────────────────────
+const defaultCard = cards[0];
+const valenceText = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2).replace('.', ',')}`;
+const formatExpr = (value: string) =>
+  value.length > 30 ? `${value.slice(0, 29).trimEnd()}…` : value;
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="page-head">
+    <div class="container">
+      <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumbs">
+          <li><a href={withBase('/')}>Главная</a></li>
+          <li><span aria-current="page">Карта эмоций</span></li>
+        </ol>
+      </nav>
+      <div class="page-head__row">
+        <div>
+          <p class="eyebrow">Карта эмоций · {stats.total} точек</p>
+          <h1 class="page-head__title">Где на карте <em>живёт</em> эмоция</h1>
+          <p class="page-head__lede">
+            Интенсивность по вертикали, валентность по горизонтали, цвет — категория
+            эмоции. Нажмите на точку или выберите выражение в указателе, чтобы
+            увидеть цитату и разбор.
+          </p>
+        </div>
+        <div class="page-head__aside">
+          <span class="demo-badge">Предварительная экспертная оценка</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container" aria-label="Интерактивная карта эмоций">
+    <noscript>
+      <p class="notice" style="margin-bottom: 1rem">
+        <strong>JavaScript отключён.</strong> Интерактивный выбор точки и фильтр
+        по способу выражения недоступны, но карта и паспорт первой карточки
+        видны, а полный список — в <a href={withBase('/dictionary/')}>словаре</a>.
+      </p>
+    </noscript>
+
+    <div class="map-layout">
+      <!-- График -->
+      <div class="map-chart">
+        <div class="map-chart__head">
+          <div>
+            <h2 class="map-chart__title">Интенсивность × валентность</h2>
+            <p class="small muted" style="margin-top: 0.25rem">
+              Демо-выборка · {stats.total} примеров · {stats.episodes} эпизода
+            </p>
+          </div>
+          <p class="small muted" id="map-status" aria-live="polite">
+            Показано {stats.total} из {stats.total} карточек
+          </p>
+        </div>
+
+        <div class="map-legend" aria-label="Легенда по категориям эмоций">
+          {taxonomy.emotions.map((emotion) => (
+            <span class="legend-dot" data-emotion={emotion.key}>{emotion.shortLabel}</span>
+          ))}
+        </div>
+
+        <div class="map-type-chips" role="group" aria-label="Фильтр точек по способу выражения">
+          <button class="chip" type="button" data-map-type="all" aria-pressed="true">
+            Все <span class="chip__count">{stats.total}</span>
+          </button>
+          {taxonomy.types.map((type) => (
+            <button
+              class="chip"
+              type="button"
+              data-map-type={type.key}
+              data-type={type.key}
+              aria-pressed="false"
+            >
+              {type.shortLabel} <span class="chip__count">{stats.byType[type.key]}</span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          class="map-scroll"
+          role="region"
+          aria-label="Карта эмоций; на узких экранах прокручивается по горизонтали"
+          tabindex="0"
+        >
+        <svg
+          class="map-svg"
+          viewBox={`0 0 ${W} ${H}`}
+          role="group"
+          aria-labelledby="map-svg-title"
+          aria-describedby="map-svg-desc"
+        >
+          <title id="map-svg-title">Карта эмоций: интенсивность и валентность</title>
+          <desc id="map-svg-desc">
+            Горизонтальная ось — валентность от минус единицы до плюс единицы.
+            Вертикальная ось — интенсивность от одного до пяти. Каждая точка —
+            карточка словаря; нажмите Enter на точке, чтобы открыть её описание.
+          </desc>
+
+          <!-- Сетка -->
+          {yTicks.map((tick) => {
+            const y = yOf(tick);
+            return (
+              <g>
+                <line class="axis-grid" x1={plot.left} y1={y} x2={plot.right} y2={y} />
+                <text class="tick-label" x={plot.left - 12} y={y + 4} text-anchor="end">{tick}</text>
+              </g>
+            );
+          })}
+          {xTicks.map((tick) => {
+            const x = xOf(tick);
+            const isZero = tick === 0;
+            return (
+              <g>
+                <line
+                  class={isZero ? 'axis-line' : 'axis-grid'}
+                  x1={x}
+                  y1={plot.top}
+                  x2={x}
+                  y2={plot.bottom}
+                  opacity={isZero ? 0.65 : 1}
+                />
+                <text class="tick-label" x={x} y={plot.bottom + 22} text-anchor="middle">{fmtTick(tick)}</text>
+              </g>
+            );
+          })}
+
+          <!-- Оси -->
+          <line class="axis-line" x1={plot.left} y1={plot.bottom} x2={plot.right} y2={plot.bottom} />
+          <line class="axis-line" x1={plot.left} y1={plot.top} x2={plot.left} y2={plot.bottom} />
+
+          <!-- Подписи осей -->
+          <text class="axis-title" x={(plot.left + plot.right) / 2} y={H - 16} text-anchor="middle">
+            ВАЛЕНТНОСТЬ · ОТРИЦАТЕЛЬНАЯ ← → ПОЛОЖИТЕЛЬНАЯ
+          </text>
+          <text
+            class="axis-title"
+            x={17}
+            y={(plot.top + plot.bottom) / 2}
+            text-anchor="middle"
+            transform={`rotate(-90 17 ${(plot.top + plot.bottom) / 2})`}
+          >
+            ИНТЕНСИВНОСТЬ · 1–5
+          </text>
+
+          <!-- Квадранты -->
+          <text class="quadrant-label" x={(plot.left + xOf(0)) / 2} y={plot.top + 20} text-anchor="middle">
+            сильно · неприятно
+          </text>
+          <text class="quadrant-label" x={(xOf(0) + plot.right) / 2} y={plot.top + 20} text-anchor="middle">
+            сильно · приятно
+          </text>
+          <text class="quadrant-label" x={(plot.left + xOf(0)) / 2} y={plot.bottom - 12} text-anchor="middle">
+            сдержанно · неприятно
+          </text>
+          <text class="quadrant-label" x={(xOf(0) + plot.right) / 2} y={plot.bottom - 12} text-anchor="middle">
+            сдержанно · приятно
+          </text>
+
+          <!-- Точки -->
+          {points.map(({ card, x, y, baseY }) => {
+            const emotion = taxonomy.emotions.find((e) => e.key === card.emotion);
+            const isDefault = card.id === defaultCard.id;
+            const jittered = Math.abs(y - baseY) > 0.5;
+            const label = `${card.order}. ${card.expression} — ${emotion?.label ?? card.emotion}, интенсивность ${card.intensity} из 5, валентность ${valenceText(card.valence)}`;
+            return (
+              <g>
+                {jittered && (
+                  <line
+                    class="jitter-line"
+                    x1={x}
+                    y1={baseY}
+                    x2={x}
+                    y2={y}
+                    data-emotion={card.emotion}
+                    aria-hidden="true"
+                  />
+                )}
+                <g
+                  class:list={['map-point', isDefault && 'is-active']}
+                  data-card-id={card.id}
+                  data-emotion={card.emotion}
+                  data-type={card.type}
+                  tabindex="0"
+                  role="button"
+                  aria-pressed={isDefault ? 'true' : 'false'}
+                  aria-label={label}
+                >
+                  <circle class="focus-ring" cx={x} cy={y} r={R + 4} />
+                  <circle class="dot" cx={x} cy={y} r={R} />
+                  <text class="num" x={x} y={y + 4}>{pad2(card.order)}</text>
+                </g>
+              </g>
+            );
+          })}
+        </svg>
+        </div>
+
+        <p class="map-caption">
+          Как читать: выше точка — сильнее эмоция, левее — отрицательнее окраска.
+          Точки с близкими координатами слегка раздвинуты по вертикали, чтобы их
+          можно было выбрать; точные значения — в паспорте карточки. На узких
+          экранах карту можно прокручивать по горизонтали. Положение точек
+          отражает предварительную экспертную оценку команды, а не измерение.
+        </p>
+      </div>
+
+      <!-- Панель и указатель -->
+      <div class="map-side">
+        <div class="map-panel" id="map-panel">
+          {cards.map((card) => {
+            const emotion = taxonomy.emotions.find((e) => e.key === card.emotion);
+            const isDefault = card.id === defaultCard.id;
+            return (
+              <article
+                class="map-panel__item"
+                data-panel-id={card.id}
+                data-emotion={card.emotion}
+                data-type={card.type}
+                hidden={!isDefault}
+              >
+                <div class="map-panel__top">
+                  <span class="map-panel__num">{pad2(card.order)} / {stats.total}</span>
+                  <span>валентность {valenceText(card.valence)}</span>
+                </div>
+                <h3 class="map-panel__title" lang="en">{card.expression}</h3>
+                <p class="map-panel__translation">{card.translationRu}</p>
+                <blockquote class="map-panel__quote" lang="en">{card.quoteEn}</blockquote>
+                <p class="map-panel__quote-ru">{card.quoteRu}</p>
+                <div class="map-panel__meta">
+                  <EmotionPill emotion={card.emotion} />
+                  <TypeBadge type={card.type} />
+                  <span class="map-panel__intensity" title="Предварительная оценка интенсивности">
+                    <IntensityMeter value={card.intensity} showValue />
+                  </span>
+                </div>
+                <p class="small muted" style="margin-top: 0.75rem; line-height: 1.5">
+                  {card.speaker} · S01E{pad2(card.episode)} · {emotion?.label.toLowerCase()}
+                </p>
+                <div class="map-panel__actions">
+                  <a class="btn btn--primary btn--sm" href={withBase(`/dictionary/${card.id}/`)}>
+                    Разобрать пример <Icon name="arrow-right" size={16} />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div class="map-index">
+          <h2 class="map-index__title">Указатель карточек</h2>
+          <div class="map-index__grid" id="map-index">
+            {cards.map((card) => (
+              <button
+                class="map-index__item"
+                type="button"
+                data-index-id={card.id}
+                data-type={card.type}
+                data-emotion={card.emotion}
+                aria-pressed={card.id === defaultCard.id ? 'true' : 'false'}
+                title={card.expression}
+              >
+                <span class="idx-num" aria-hidden="true">{pad2(card.order)}</span>
+                <span class="idx-name">{formatExpr(card.expression)}</span>
+              </button>
+            ))}
+          </div>
+          <p class="sr-only" id="map-live" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="callout map-method-note">
+          <strong>Предварительная экспертная оценка.</strong> Интенсивность (1–5) и
+          валентность (−1…+1) выставлены командой по шкалам и будут перепроверены
+          после двойного кодирования. Карта показывает структуру демо-выборки, а не
+          свойство языка вообще.
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-map-type]'));
+  const pointEls = Array.from(document.querySelectorAll<SVGGElement>('.map-point'));
+  const indexButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.map-index__item'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.map-panel__item'));
+  const statusEl = document.getElementById('map-status');
+  const liveEl = document.getElementById('map-live');
+  const total = pointEls.length;
+  const DEFAULT_ID = pointEls[0]?.dataset.cardId || '';
+
+  let activeType = 'all';
+  let selectedId = DEFAULT_ID;
+  const validTypes = new Set(['all', ...chips.map((c) => c.dataset.mapType || '').filter((v) => v !== 'all')]);
+
+  const isVisible = (type: string | undefined) => activeType === 'all' || type === activeType;
+
+  const syncUrl = () => {
+    const params = new URLSearchParams();
+    if (activeType !== 'all') params.set('type', activeType);
+    if (selectedId && selectedId !== DEFAULT_ID) params.set('card', selectedId);
+    const qs = params.toString();
+    const url = new URL(window.location.href);
+    url.search = qs ? `?${qs}` : '';
+    window.history.replaceState(null, '', url);
+  };
+
+  const selectCard = (id: string, updateUrl = true, announce = true) => {
+    const target = panels.find((p) => p.dataset.panelId === id);
+    if (!target || !isVisible(target.dataset.type)) return;
+    selectedId = id;
+
+    for (const panel of panels) panel.hidden = panel.dataset.panelId !== id;
+
+    for (const point of pointEls) {
+      const active = point.dataset.cardId === id;
+      point.classList.toggle('is-active', active);
+      point.setAttribute('aria-pressed', String(active));
+    }
+
+    for (const button of indexButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.indexId === id));
+    }
+
+    if (announce && liveEl) {
+      const activePanel = panels.find((p) => p.dataset.panelId === id);
+      const title = activePanel?.querySelector('.map-panel__title')?.textContent?.trim() || '';
+      liveEl.textContent = `Выбрано: ${title}`;
+    }
+
+    if (updateUrl) syncUrl();
+  };
+
+  const updateCounts = () => {
+    const visibleCount = pointEls.filter((p) => isVisible(p.dataset.type)).length;
+    if (statusEl) statusEl.textContent = `Показано ${visibleCount} из ${total} карточек`;
+  };
+
+  const applyType = (type: string, updateUrl = true) => {
+    activeType = validTypes.has(type) ? type : 'all';
+
+    for (const chip of chips) {
+      chip.setAttribute('aria-pressed', String((chip.dataset.mapType || 'all') === activeType));
+    }
+
+    for (const point of pointEls) {
+      const visible = isVisible(point.dataset.type);
+      point.classList.toggle('is-dim', !visible);
+      point.setAttribute('tabindex', visible ? '0' : '-1');
+      if (!visible) point.setAttribute('aria-pressed', 'false');
+    }
+
+    for (const button of indexButtons) {
+      const visible = isVisible(button.dataset.type);
+      button.hidden = !visible;
+    }
+
+    const currentPanel = panels.find((p) => p.dataset.panelId === selectedId);
+    if (!currentPanel || !isVisible(currentPanel.dataset.type)) {
+      const firstVisible = pointEls.find((p) => isVisible(p.dataset.type));
+      if (firstVisible?.dataset.cardId) {
+        selectCard(firstVisible.dataset.cardId, false, false);
+      }
+    } else {
+      selectCard(selectedId, false, false);
+    }
+
+    updateCounts();
+    if (updateUrl) syncUrl();
+  };
+
+  // Восстановление состояния из URL
+  const params = new URLSearchParams(window.location.search);
+  const typeParam = params.get('type') || 'all';
+  const cardParam = params.get('card');
+
+  applyType(typeParam, false);
+  if (cardParam) {
+    const target = panels.find((p) => p.dataset.panelId === cardParam);
+    if (target && isVisible(target.dataset.type)) selectCard(cardParam, false, false);
+  }
+  syncUrl();
+
+  // События: фильтр по способу выражения
+  for (const chip of chips) {
+    chip.addEventListener('click', () => applyType(chip.dataset.mapType || 'all'));
+  }
+
+  // События: выбор точки на графике
+  for (const point of pointEls) {
+    const id = point.dataset.cardId || '';
+    point.addEventListener('click', () => selectCard(id));
+    point.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectCard(id);
+      }
+    });
+  }
+
+  // События: выбор из указателя
+  for (const button of indexButtons) {
+    button.addEventListener('click', () => selectCard(button.dataset.indexId || ''));
+  }
+</script>

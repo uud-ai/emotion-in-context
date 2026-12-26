@@ -1,0 +1,41 @@
+{
+  "id": "end-of-patience",
+  "order": 11,
+  "expression": "reach the end of one’s patience",
+  "translationRu": "исчерпать терпение; потерять терпение",
+  "quoteEn": "I am rapidly reaching the end of my patience with you.",
+  "quoteRu": "Моё терпение по отношению к тебе стремительно подходит к концу.",
+  "season": 1,
+  "episode": 4,
+  "timecode": null,
+  "speaker": "Линетт Скаво",
+  "speakerNote": "по телефону, в разговоре с Эндрю",
+  "sceneType": "dialogue",
+  "emotion": "anger",
+  "emotionDetail": "гнев, раздражение, страх потерять контроль",
+  "type": "contextual",
+  "secondaryTypes": ["figurative"],
+  "intensity": 4,
+  "valence": -0.7,
+  "metaphor": {
+    "image": "Терпение — ограниченный путь или запас, у которого есть конечная точка.",
+    "formula": "ТЕРПЕНИЕ — ПУТЬ / РЕСУРС С КОНЦОМ",
+    "explanation": "Reach the end рисует движение к пределу: ещё немного — и терпение закончится. Гнев не назван, но угроза «конца» читается как предупреждение."
+  },
+  "contextRu": "Линетт звонит сыну Эндрю, который ушёл из дома и, судя по всему, находится в баре. Она сообщает, что стремительно теряет терпение, и требует сказать, где он. Эндрю бросает трубку.",
+  "chain": {
+    "situation": "Эндрю ушёл в бар; Линетт звонит ему и требует объяснений.",
+    "evaluation": "«Ты переходишь границу, и моё терпение вот-вот закончится».",
+    "emotion": "Гнев, раздражение, бессилие и угроза.",
+    "expression": "reaching the end of my patience — фраза не называет гнев, но в контексте конфликта звучит как предупреждение."
+  },
+  "meaningRu": "Reach the end of one’s patience — «исчерпать терпение, дойти до предела». Be at the end of one’s patience — «терпение лопнуло». Rapidly — «быстро, стремительно».",
+  "analysisRu": "Эмоция здесь не названа и не оформлена ярким образом: слово patience лишь обозначает ресурс, а гнев считывается из прагматики. Формальная конструкция I am rapidly reaching… звучит почти как официальное уведомление и от этого становится весомее.",
+  "pragmaticsRu": "Это родительское предупреждение и попытка вернуть контроль над сыном. Угроза «конца терпения» остаётся недосказанной, но понятной; то, что Эндрю вешает трубку, подтверждает серьёзность конфликта.",
+  "usageNote": "At / reach / come to the end of one’s patience; lose patience with somebody; run out of patience (with somebody). Patience — неисчисляемое существительное.",
+  "tags": ["контекст", "прагматика", "метафора", "угроза", "конфликт"],
+  "featured": false,
+  "verified": {"quote": true, "speaker": true, "timecode": false},
+  "status": "demo",
+  "updatedAt": "2026-12-26"
+}

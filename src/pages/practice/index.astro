@@ -1,0 +1,363 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCard, quiz, stats } from '../../lib/data';
+import { withBase } from '../../lib/url';
+
+const title = 'Самопроверка';
+const description =
+  'Анонимная самопроверка по эмотивной лексике: 5 вопросов о том, как эмоция выражается словом, оценкой, метафорой и контекстом. С объяснением после каждого ответа.';
+
+const fallbackQuestions = quiz.questions.map((question) => ({
+  ...question,
+  card: getCard(question.cardId),
+  correctText: question.options.find((option) => option.correct)?.text || '',
+}));
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="page-head">
+    <div class="container">
+      <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumbs">
+          <li><a href={withBase('/')}>Главная</a></li>
+          <li><span aria-current="page">Самопроверка</span></li>
+        </ol>
+      </nav>
+      <div class="page-head__row">
+        <div>
+          <p class="eyebrow">Самопроверка · {quiz.questions.length} вопросов</p>
+          <h1 class="page-head__title">Слышите ли вы эмоцию, когда её <em>не называют</em>?</h1>
+          <p class="page-head__lede">{quiz.intro}</p>
+        </div>
+        <div class="page-head__aside">
+          <span class="demo-badge">Без оценок и регистрации</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container" aria-label="Самопроверка">
+    <!-- Интерактивная версия -->
+    <div class="practice-shell">
+      <div class="quiz-card" id="quiz-root" data-base={withBase('/')}>
+        <noscript>
+          <p class="notice">
+            Для интерактивного прохождения нужен JavaScript. Ниже — все вопросы
+            с ответами и пояснениями.
+          </p>
+        </noscript>
+      </div>
+
+      <noscript>
+        <div class="quiz-card" style="margin-top: 1rem">
+          <h2 class="quiz-feedback__title">Вопросы и ответы</h2>
+          <ol style="display:grid;gap:1.25rem;margin-top:1rem;padding-left:1.25rem">
+            {fallbackQuestions.map((q) => (
+              <li>
+                <p class="quiz-kind">{q.kind}</p>
+                <p style="margin-top:0.3rem;font-weight:650">{q.prompt}</p>
+                {q.quote && (
+                  <blockquote class="quiz-quote" style="margin-top:0.7rem">
+                    <p lang="en">{q.quote}</p>
+                    {q.quoteRu && <span>{q.quoteRu}</span>}
+                  </blockquote>
+                )}
+                <ul style="margin-top:0.6rem;padding-left:1.1rem;color:var(--ink-2);font-size:0.9rem">
+                  {q.options.map((option) => (
+                    <li>{option.text}{option.correct ? ' — верно' : ''}</li>
+                  ))}
+                </ul>
+                <details class="detail-context" style="margin-top:0.7rem">
+                  <summary>Пояснение</summary>
+                  <div class="detail-context__body">
+                    <p>{q.explanation}</p>
+                    {q.card && (
+                      <p style="margin-top:0.5rem">
+                        <a href={withBase(`/dictionary/${q.card.id}/`)}>Открыть карточку «{q.card.expression}»</a>
+                      </p>
+                    )}
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </noscript>
+
+      <p class="quiz-footnote">
+        Ответы не отправляются на сервер и не сохраняются: самопроверка анонимна.
+        Вопросы составлены командой по демо-выборке из {stats.total} карточек.
+      </p>
+
+      <div class="practice-aside-grid">
+        <div class="info-card">
+          <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Что проверяем</h2>
+          <p>
+            Умение замечать эмоцию там, где нет прямого слова: в оценке, идиоме,
+            метафоре и контексте. Это не тест на знание сериала.
+          </p>
+        </div>
+        <div class="info-card">
+          <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Как устроены вопросы</h2>
+          <p>
+            После каждого ответа открывается пояснение и ссылка на карточку
+            словаря. Можно отвечать наугад — важнее разобраться в объяснении.
+          </p>
+        </div>
+        <div class="info-card">
+          <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Что дальше</h2>
+          <p>
+            Загляните в <a href={withBase('/dictionary/')}>словарь</a> и на{' '}
+            <a href={withBase('/map/')}>карту эмоций</a>, чтобы увидеть все{' '}
+            {stats.emotions} категорий и {stats.types} способа выражения.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import quizJson from '../../data/quiz.json';
+
+  interface QuizOption {
+    text: string;
+    correct: boolean;
+  }
+  interface QuizQuestion {
+    id: string;
+    kind: string;
+    prompt: string;
+    quote?: string;
+    quoteRu?: string;
+    options: QuizOption[];
+    explanation: string;
+    cardId: string;
+  }
+  interface QuizData {
+    title: string;
+    intro: string;
+    questions: QuizQuestion[];
+  }
+
+  const data = quizJson as QuizData;
+  const questions = data.questions;
+  const root = document.getElementById('quiz-root');
+
+  if (root && questions.length > 0) {
+    const base = root.dataset.base || '/';
+    const answers: (number | null)[] = questions.map(() => null);
+    let current = 0;
+
+    const esc = (value: string) =>
+      value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const cardHref = (cardId: string) => `${base}dictionary/${encodeURIComponent(cardId)}/`;
+
+    const progressHtml = (position: number, label: string) => {
+      const percent = Math.round((position / questions.length) * 100);
+      return `
+        <div class="quiz-progress">
+          <div class="quiz-progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="${questions.length}" aria-valuenow="${position}" aria-label="Прогресс самопроверки">
+            <span class="quiz-progress__fill" style="width:${percent}%"></span>
+          </div>
+          <span class="quiz-progress__label">${esc(label)}</span>
+        </div>
+      `;
+    };
+
+    const renderQuestion = (focusPrompt = true) => {
+      const q = questions[current];
+      const answered = answers[current] !== null;
+      const chosen = answers[current] ?? -1;
+
+      const optionsHtml = q.options
+        .map((option, index) => {
+          let state = '';
+          let mark = String(index + 1);
+          if (answered) {
+            if (option.correct) {
+              state = 'correct';
+              mark = '✓';
+            } else if (index === chosen) {
+              state = 'wrong';
+              mark = '×';
+            } else {
+              state = 'dim';
+            }
+          }
+          return `
+            <button
+              class="quiz-option"
+              type="button"
+              data-option-index="${index}"
+              ${state ? `data-state="${state}"` : ''}
+              ${answered ? 'disabled' : ''}
+            >
+              <span class="quiz-option__key" aria-hidden="true">${mark}</span>
+              <span>${esc(option.text)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      let feedbackHtml = '';
+      if (answered) {
+        const isCorrect = q.options[chosen]?.correct === true;
+        feedbackHtml = `
+          <div class="quiz-feedback" data-result="${isCorrect ? 'correct' : 'wrong'}" tabindex="-1">
+            <p class="quiz-feedback__title">${isCorrect ? 'Верно' : 'Не совсем'}</p>
+            <p class="quiz-feedback__text">${esc(q.explanation)}</p>
+            <a class="link-arrow quiz-feedback__link" href="${cardHref(q.cardId)}">
+              Открыть карточку с разбором <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        `;
+      }
+
+      const nextLabel = current === questions.length - 1 ? 'Показать результат' : 'Следующий вопрос';
+      const actionsHtml = `
+        <div class="quiz-actions">
+          <span class="quiz-hint">${answered ? 'Можно перейти дальше' : 'Выберите один вариант'}</span>
+          ${
+            answered
+              ? `<button class="btn btn--primary" type="button" data-action="next">${nextLabel} <span aria-hidden="true">→</span></button>`
+              : ''
+          }
+        </div>
+      `;
+
+      root.innerHTML = `
+        ${progressHtml(current + 1, `Вопрос ${current + 1} из ${questions.length}`)}
+        <p class="quiz-kind">${esc(q.kind)}</p>
+        <h2 class="quiz-prompt" tabindex="-1">${esc(q.prompt)}</h2>
+        ${
+          q.quote
+            ? `<blockquote class="quiz-quote">
+                 <p lang="en">${esc(q.quote)}</p>
+                 ${q.quoteRu ? `<span>${esc(q.quoteRu)}</span>` : ''}
+               </blockquote>`
+            : ''
+        }
+        <div class="quiz-options" role="group" aria-label="Варианты ответа">
+          ${optionsHtml}
+        </div>
+        ${feedbackHtml}
+        ${actionsHtml}
+      `;
+
+      if (focusPrompt) {
+        const promptEl = root.querySelector<HTMLElement>('.quiz-prompt');
+        promptEl?.focus({ preventScroll: false });
+      }
+    };
+
+    const scoreMessage = (score: number) => {
+      if (score === questions.length) {
+        return {
+          title: 'Отлично! Вы слышите эмоцию даже без её названия.',
+          text: 'Все пять примеров разобраны верно: вы различаете прямое называние, оценку, образ и контекст.',
+        };
+      }
+      if (score === questions.length - 1) {
+        return {
+          title: 'Хороший результат: почти все оттенки считаны.',
+          text: 'Один пример остался спорным. Загляните в разбор — там видно, какая деталь подсказывает эмоцию.',
+        };
+      }
+      if (score >= Math.ceil(questions.length / 2)) {
+        return {
+          title: 'База есть: присмотритесь к образам и контексту.',
+          text: 'Прямые названия эмоций считываются легко, а вот метафоры и намёки требуют внимания к ситуации и прагматике.',
+        };
+      }
+      return {
+        title: 'Есть куда расти — и это нормально.',
+        text: 'Эмоция не всегда названа словом. Начните с карточек в словаре: там показан путь от ситуации к выражению.',
+      };
+    };
+
+    const renderResult = () => {
+      const details = questions.map((q, index) => {
+        const chosen = answers[index];
+        const ok = chosen !== null && q.options[chosen]?.correct === true;
+        return `
+          <li>
+            <span>${index + 1}. ${esc(q.prompt)}</span>
+            <span class="${ok ? 'is-ok' : 'is-fail'}">${ok ? 'Верно' : 'Не совсем'} · <a href="${cardHref(q.cardId)}">разбор</a></span>
+          </li>
+        `;
+      }).join('');
+
+      const score = answers.reduce<number>((sum, choice, index) => {
+        return sum + (choice !== null && questions[index].options[choice]?.correct ? 1 : 0);
+      }, 0);
+      const message = scoreMessage(score);
+
+      root.innerHTML = `
+        ${progressHtml(questions.length, 'Готово')}
+        <div class="quiz-result">
+          <p class="quiz-result__score" aria-label="Ваш результат: ${score} из ${questions.length}">${score}<span> / ${questions.length}</span></p>
+          <h2 class="quiz-result__title" tabindex="-1">${esc(message.title)}</h2>
+          <p class="quiz-result__text">${esc(message.text)}</p>
+          <ul class="quiz-review" aria-label="Разбор ответов">
+            ${details}
+          </ul>
+          <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
+            <button class="btn btn--primary" type="button" data-action="restart">
+              <span aria-hidden="true">↻</span> Пройти ещё раз
+            </button>
+            <a class="btn btn--ghost" href="${base}dictionary/">Открыть словарь</a>
+            <a class="btn btn--ghost" href="${base}map/">Карта эмоций</a>
+          </div>
+        </div>
+      `;
+
+      const titleEl = root.querySelector<HTMLElement>('.quiz-result__title');
+      titleEl?.focus({ preventScroll: false });
+    };
+
+    const restart = () => {
+      for (let i = 0; i < answers.length; i += 1) answers[i] = null;
+      current = 0;
+      renderQuestion(true);
+    };
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      const option = target.closest<HTMLButtonElement>('[data-option-index]');
+      if (option) {
+        if (answers[current] !== null) return;
+        const index = Number(option.dataset.optionIndex);
+        if (!Number.isInteger(index) || index < 0 || index >= questions[current].options.length) return;
+        answers[current] = index;
+        renderQuestion(false);
+        const feedback = root.querySelector<HTMLElement>('.quiz-feedback');
+        feedback?.focus({ preventScroll: false });
+        return;
+      }
+
+      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action === 'next') {
+        if (answers[current] === null) return;
+        if (current === questions.length - 1) {
+          renderResult();
+        } else {
+          current += 1;
+          renderQuestion(true);
+        }
+      } else if (action === 'restart') {
+        restart();
+      }
+    });
+
+    renderQuestion(false);
+  }
+</script>

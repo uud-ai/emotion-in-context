@@ -1,0 +1,16 @@
+---
+interface Props {
+  value: number;
+  max?: number;
+  showValue?: boolean;
+  class?: string;
+}
+const { value, max = 5, showValue = false, class: className } = Astro.props;
+const bars = Array.from({ length: max }, (_, i) => i + 1);
+---
+<span class:list={['intensity', className]} role="img" aria-label={`Интенсивность: ${value} из ${max}`}>
+  <span class="intensity__bars" aria-hidden="true">
+    {bars.map((n) => <span class:list={['intensity__bar', n <= value && 'is-on']}></span>)}
+  </span>
+  {showValue && <span class="intensity__num" aria-hidden="true">{value}/{max}</span>}
+</span>

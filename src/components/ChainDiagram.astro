@@ -1,0 +1,25 @@
+---
+import type { Card } from '../lib/types';
+
+interface Props {
+  card: Card;
+  compact?: boolean;
+}
+const { card, compact = false } = Astro.props;
+const steps = [
+  { key: 'situation', n: '01', label: 'Ситуация', hint: 'Что происходит', text: card.chain.situation },
+  { key: 'evaluation', n: '02', label: 'Оценка', hint: 'Как это понимает говорящий', text: card.chain.evaluation },
+  { key: 'emotion', n: '03', label: 'Эмоция', hint: 'Что он чувствует', text: card.chain.emotion },
+  { key: 'expression', n: '04', label: 'Языковое выражение', hint: 'Как это сказано', text: card.chain.expression },
+] as const;
+---
+<ol class:list={['chain', compact && 'chain--compact']} data-emotion={card.emotion} aria-label="Цепочка: ситуация — оценка — эмоция — выражение">
+  {steps.map((step) => (
+    <li class="chain__step" data-step={step.key}>
+      <span class="chain__num" aria-hidden="true">{step.n}</span>
+      <span class="chain__label">{step.label}</span>
+      <span class="chain__hint">{step.hint}</span>
+      <p class="chain__text">{step.text}</p>
+    </li>
+  ))}
+</ol>
