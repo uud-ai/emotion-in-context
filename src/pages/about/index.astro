@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { project, roles, teamNote, timeline } from '../../lib/content';
+import { curator, project, roles, teamMembers, teamNote, timeline } from '../../lib/content';
 import { stats } from '../../lib/data';
 import { withBase } from '../../lib/url';
 
 const title = 'О проекте';
 const description =
-  'Emotion in Context — учебный проект команды «Сириус.Лето»: словарь эмотивной лексики английского языка по сериалу Desperate Housewives, роли участников, наставник, сроки и этические принципы.';
+  'Emotion in Context — учебный проект команды «Сириус.Лето»: словарь эмотивной лексики английского языка по сериалу Desperate Housewives, состав команды, куратор, роли, сроки и этические принципы.';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -22,7 +22,7 @@ const description =
       <div class="page-head__row">
         <div>
           <p class="eyebrow">{project.program} · {project.year}</p>
-          <h1 class="page-head__title">Семь школьников, один сериал и вопрос, <em>где прячется эмоция</em></h1>
+          <h1 class="page-head__title">Одна команда, один сериал и вопрос, <em>где прячется эмоция</em></h1>
           <p class="page-head__lede">
             «Emotion in Context» — исследовательский и одновременно учебный продукт:
             словарь, карта эмоций, самопроверка и открытые данные о том, как
@@ -80,19 +80,49 @@ const description =
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Команда · 7 участников</p>
-          <h2 class="section-head__title" id="team-title">Кто за что отвечает</h2>
+          <p class="eyebrow">Команда · участницы и куратор</p>
+          <h2 class="section-head__title" id="team-title">Кто работал над проектом</h2>
         </div>
         <div class="section-head__text">
           <p>
-            В команде семь школьников из разных школ. Роли распределены так, чтобы
-            каждый этап — от отбора сцен до выпуска сайта — имел ответственного и
-            проверяющего.
+            Школьницы из разных школ и куратор от ИГУ. Роли распределены так,
+            чтобы каждый этап — от отбора сцен до выпуска сайта — имел
+            ответственного и проверяющего.
           </p>
         </div>
       </div>
 
-      <div class="role-grid">
+      <div class="team-roster">
+        <div>
+          <h3 class="roster-label">Участницы команды</h3>
+          <ul class="people-grid">
+            {teamMembers.map((member) => (
+              <li class="person">
+                <span class="person__avatar" aria-hidden="true">{member.initials}</span>
+                <span class="person__name">{member.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <article class="curator-card" aria-labelledby="curator-name">
+          <div class="role-card__top">
+            <span>Куратор</span>
+            <span>наставник от ИГУ</span>
+          </div>
+          <div class="curator-card__head">
+            <span class="person__avatar person__avatar--teal" aria-hidden="true">{curator.initials}</span>
+            <div>
+              <h3 id="curator-name">{curator.name}</h3>
+              <p class="curator-card__role">{curator.detail}</p>
+            </div>
+          </div>
+          <p>{curator.tasks}</p>
+        </article>
+      </div>
+
+      <h3 class="roster-label roster-label--spaced">Роли в команде</h3>
+      <div class="role-grid role-grid--roles">
         {roles.map((role) => (
           <article class:list={['role-card', role.lead && 'role-card--lead']}>
             <div class="role-card__top">
@@ -106,23 +136,8 @@ const description =
         ))}
       </div>
 
-      <div class="role-grid" style="margin-top: 1rem">
-        <article class="role-card" style="grid-column: 1 / -1; border-style: dashed">
-          <div class="role-card__top">
-            <span>Наставник</span>
-            <span>научное руководство</span>
-          </div>
-          <h3>{project.mentor}</h3>
-          <p>
-            Студентка НИУ МГСУ. Помогает с исследовательским вопросом, утверждает
-            список сцен и чувствительные цитаты, проверяет методику и итоговые
-            материалы.
-          </p>
-        </article>
-      </div>
-
       <div class="callout" style="margin-top: 1.25rem">
-        <strong>Почему только коды?</strong> {teamNote}
+        <strong>Что мы публикуем.</strong> {teamNote}
       </div>
     </div>
   </section>
@@ -194,9 +209,9 @@ const description =
         <article class="info-card info-card--teal">
           <h3>Бережное отношение к данным</h3>
           <p>
-            Имена и школы несовершеннолетних не публикуются. На сайте — только
-            роли и коды. Опросы и самопроверка анонимны, без отправки ответов на
-            сервер, cookies и трекеров.
+            Школы, классы, регионы и контакты несовершеннолетних не публикуются.
+            В составе команды — только имена и роли. Опросы и самопроверка
+            анонимны, без отправки ответов на сервер, cookies и трекеров.
           </p>
         </article>
         <article class="info-card">

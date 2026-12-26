@@ -430,7 +430,25 @@
 .refs li::before { counter-increment: ref; content: counter(ref, decimal-leading-zero); position: absolute; left: 0; top: 0.05rem; color: var(--accent-ink); font-family: var(--font-serif); font-size: 0.85rem; font-weight: 700; }
 .refs { counter-reset: ref; }
 
+.team-roster { display: grid; gap: 1rem; }
+@media (min-width: 960px) {
+  .team-roster { grid-template-columns: minmax(0, 1.6fr) minmax(17.5rem, 1fr); align-items: stretch; }
+}
+.roster-label { margin: 0 0 0.75rem; color: var(--muted); font-family: var(--font-sans); font-size: 0.69rem; font-weight: 650; letter-spacing: 0.12em; line-height: 1.3; text-transform: uppercase; }
+.roster-label--spaced { margin-top: 2rem; }
+.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.person { display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.72rem 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+.person__avatar { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--font-serif); font-size: 0.82rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; }
+.person__avatar--teal { background: var(--teal); color: var(--bg); }
+.person__name { font-size: 0.92rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.curator-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; padding: 1.15rem 1.2rem; background: var(--teal-soft); border: 1px solid color-mix(in oklch, var(--teal) 30%, var(--line)); border-radius: var(--radius-m); }
+.curator-card .role-card__top { color: var(--teal-ink); }
+.curator-card__head { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.curator-card h3 { font-size: 1.15rem; line-height: 1.2; }
+.curator-card__role { margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+.curator-card > p { color: var(--ink-2); font-size: 0.88rem; line-height: 1.55; }
 .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.role-grid--roles { margin-top: 0.75rem; }
 .role-card { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.2rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
 .role-card--lead { border-color: var(--accent); background: var(--accent-soft); }
 .role-card__top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--muted); font-size: 0.68rem; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; }

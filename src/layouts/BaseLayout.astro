@@ -46,7 +46,9 @@ const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.gith
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg?v=2')} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png?v=2')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png?v=2')} />
     <link rel="alternate" hreflang="ru" href={canonical} />
     <script is:inline>
       (function () {
