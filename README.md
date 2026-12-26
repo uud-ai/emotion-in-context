@@ -33,6 +33,16 @@
 - **Доступность (WCAG 2.2 AA)**: семантическая разметка, skip-link, видимый фокус, управление с клавиатуры, `prefers-reduced-motion`, контрастные токены, осмысленные `aria`-атрибуты, адаптивность от 320 px.
 - **Приватность**: никаких cookies, аналитики, трекеров и внешних запросов; самопроверка ничего не отправляет на сервер.
 - **Хостинг**: GitHub Pages (workflow в `.github/workflows/deploy.yml`), сайт работает и с базовым путём (`/имя-репозитория/`).
+- **Смартфоны и планшеты**: адаптив от 320 px, `viewport-fit=cover` с отступами под вырезы экрана, `100dvh`, `theme-color` в тон выбранной теме, установка на домашний экран через `manifest.webmanifest` (см. раздел ниже).
+
+## Смартфоны и планшеты
+
+- **Вьюпорт**: `width=device-width, initial-scale=1, viewport-fit=cover`; контент, шапка и подвал учитывают `env(safe-area-inset-*)` в альбомной ориентации.
+- **Шапка**: на узких экранах навигация — одна горизонтально прокручиваемая строка (свайп), поэтому шапка занимает около 100 px; на широких экранах — одна строка 61 px. `scroll-padding-top` согласован с высотой шапки, чтобы якоря не прятались под ней.
+- **iOS**: поля и селекты — 16 px, чтобы Safari не увеличивал страницу при фокусе; на сенсорных экранах `background-attachment: fixed` заменён на прокручиваемый фон; включён `-webkit-text-size-adjust: 100%`.
+- **Тема браузера**: `theme-color` синхронизируется с выбранной темой (светлая `#f8f2e7`, тёмная `#160f09`), есть `color-scheme: light dark`.
+- **Навигация и таблицы**: горизонтальные прокручиваемые блоки (карта, таблицы, меню) имеют `overscroll-behavior-x: contain`, чтобы свайп не закрывал вкладку.
+- **Установка на домашний экран**: `public/manifest.webmanifest` (`display: standalone`, `start_url: "./"`, иконки 192, 512 и maskable 512), `apple-touch-icon` 180×180 и мета-теги `apple-mobile-web-app-*`. Сайт открывается как отдельное приложение без адресной строки; офлайн-режима и service worker нет.
 
 ## Быстрый старт
 
@@ -49,7 +59,7 @@ npm run preview    # предпросмотр собранного сайта
 Дополнительно:
 
 ```bash
-npm run icons   # пересобрать public/favicon-32.png и apple-touch-icon.png из favicon.svg
+npm run icons   # пересобрать PNG-иконки из public/favicon.svg
 npm run og      # пересобрать public/og.png (1200×630) для карточек ссылок
 ```
 
@@ -59,17 +69,18 @@ npm run og      # пересобрать public/og.png (1200×630) для кар
 | `npm run validate` | Проверка карточек и квиза (`scripts/validate-data.mjs`) |
 | `npm run build` | Проверка данных и статическая сборка в `dist/` |
 | `npm run preview` | Локальный просмотр `dist/` |
-| `npm run icons` | Генерация PNG-версий фавикона из `public/favicon.svg` через `sharp` |
+| `npm run icons` | Генерация PNG-иконок из `public/favicon.svg` через `sharp`: `favicon-32`, `apple-touch-icon` (180), `icon-192`, `icon-512`, `icon-maskable-512` |
 | `npm run og` | Генерация `public/og.png` через `sharp` |
 
 ## Структура проекта
 
 ```text
 emotion-in-context/
-├─ public/                  favicon.svg, favicon-32.png, apple-touch-icon.png, og.png
+├─ public/                  favicon.svg, PNG-иконки (32, 180, 192, 512, maskable 512),
+│                           manifest.webmanifest, og.png
 ├─ scripts/
 │  ├─ validate-data.mjs     проверка данных (запускается перед сборкой)
-│  ├─ generate-icons.mjs    генерация PNG-версий фавикона
+│  ├─ generate-icons.mjs    генерация PNG-иконок и maskable-версии
 │  └─ generate-og.mjs       генерация OG-изображения
 ├─ src/
 │  ├─ components/           SiteHeader, SiteFooter, CardTile, Icon, EmotionPill, TypeBadge, IntensityMeter, ChainDiagram

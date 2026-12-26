@@ -27,14 +27,21 @@ const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.gith
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f5efe5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1d1915" media="(prefers-color-scheme: dark)" />
+    <!-- Цвет системной панели браузера; скрипт ниже синхронизирует его с выбранной темой. -->
+    <meta name="theme-color" content="#f8f2e7" />
+    <meta name="application-name" content={siteName} />
+    <meta name="apple-mobile-web-app-title" content={siteName} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="ru_RU" />
@@ -49,18 +56,30 @@ const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.gith
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg?v=2')} sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png?v=2')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png?v=2')} />
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
     <link rel="alternate" hreflang="ru" href={canonical} />
     <script is:inline>
       (function () {
+        var root = document.documentElement;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var colors = { light: '#f8f2e7', dark: '#160f09' };
+        var apply = function (theme) {
+          root.dataset.theme = theme;
+          if (meta) meta.setAttribute('content', colors[theme]);
+        };
+        var saved = null;
         try {
-          var saved = localStorage.getItem('eic-theme');
-          var mq = window.matchMedia('(prefers-color-scheme: dark)');
-          var apply = function (theme) { document.documentElement.dataset.theme = theme; };
-          apply(saved === 'light' || saved === 'dark' ? saved : (mq.matches ? 'dark' : 'light'));
-          mq.addEventListener('change', function (e) {
-            if (!localStorage.getItem('eic-theme')) apply(e.matches ? 'dark' : 'light');
-          });
+          saved = localStorage.getItem('eic-theme');
         } catch (e) {}
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        apply(saved === 'light' || saved === 'dark' ? saved : mq.matches ? 'dark' : 'light');
+        mq.addEventListener('change', function (e) {
+          var current = null;
+          try {
+            current = localStorage.getItem('eic-theme');
+          } catch (err) {}
+          if (!current) apply(e.matches ? 'dark' : 'light');
+        });
       })();
     </script>
   </head>

@@ -121,6 +121,10 @@
 }
 .select-wrap select:hover { border-color: var(--line-strong); }
 .select-wrap select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent); }
+@media (max-width: 900px), (pointer: coarse) {
+  /* 16 px — чтобы iOS Safari не увеличивал страницу при открытии списка */
+  .select-wrap select { font-size: 1rem; }
+}
 .filter-row .btn { min-height: 2.55rem; width: 100%; }
 @media (min-width: 900px) {
   .filter-row { grid-template-columns: 1.25fr 1fr 1fr auto; }
@@ -254,7 +258,7 @@
 .legend-dot::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--emotion); }
 .map-type-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
 .map-type-chips .chip { padding: 0.36rem 0.7rem; font-size: 0.77rem; }
-.map-scroll { overflow-x: auto; overflow-y: hidden; padding: 2px; margin: -2px; border-radius: var(--radius-m); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.map-scroll { overflow-x: auto; overflow-y: hidden; padding: 2px; margin: -2px; border-radius: var(--radius-m); scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .map-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .map-svg { display: block; width: 100%; height: auto; overflow: visible; }
 @media (max-width: 761px) {
@@ -415,7 +419,7 @@
 .callout--accent { border-style: solid; border-color: color-mix(in oklch, var(--accent) 35%, var(--line)); background: var(--accent-soft); }
 .callout--accent strong { color: var(--accent-ink); }
 
-.table-wrap { margin-top: 1rem; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
+.table-wrap { margin-top: 1rem; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .data-table { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: 0.85rem; }
 .data-table th, .data-table td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.5; }
 .data-table th { background: var(--bg-alt); color: var(--muted); font-size: 0.68rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }

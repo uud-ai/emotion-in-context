@@ -46,6 +46,14 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
   const toggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
   const root = document.documentElement;
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const themeColors = { light: '#f8f2e7', dark: '#160f09' } as const;
+
+  // Цвет панели браузера следует выбранной теме; значения совпадают с --bg в base.css.
+  const applyTheme = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    if (themeMeta) themeMeta.content = themeColors[theme];
+  };
 
   const sync = () => {
     if (!toggle) return;
@@ -60,7 +68,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
     sync();
     toggle.addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
+      applyTheme(next);
       try { localStorage.setItem('eic-theme', next); } catch (e) {}
       sync();
     });
@@ -68,7 +76,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
       let saved: string | null = null;
       try { saved = localStorage.getItem('eic-theme'); } catch (e) {}
       if (!saved) {
-        root.dataset.theme = event.matches ? 'dark' : 'light';
+        applyTheme(event.matches ? 'dark' : 'light');
         sync();
       }
     });
