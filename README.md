@@ -3,6 +3,8 @@
 **Словарь эмотивной лексики английского языка по сериалу «Desperate Housewives» (сезон 1, эпизоды 02–04).**
 Учебный исследовательский проект команды «Сириус.Лето», 2026–2027 учебный год. Заказчик — ИГУ (Иркутский государственный университет).
 
+**Сайт:** <https://uud-ai.github.io/emotion-in-context/> · **Репозиторий:** <https://github.com/uud-ai/emotion-in-context>
+
 > Статус: **демо-выборка 0.1.0** — 12 карточек и 5 вопросов самопроверки. Целевой объём итогового корпуса — 80–120 примеров.
 
 Сайт показывает, как английская речь называет эмоцию прямым словом, оценкой, образом или контекстом: каждая карточка содержит цитату с переводом, контекст сцены, цепочку «ситуация → оценка → эмоция → языковое выражение», разбор метафоры и прагматики, а также пометки проверки.
@@ -90,12 +92,15 @@ emotion-in-context/
 
 ## Деплой на GitHub Pages
 
-1. Создайте репозиторий на GitHub и отправьте туда проект (ветка `main`).
-2. В настройках репозитория: **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-3. Сделайте push в `main` (или запустите workflow вручную во вкладке **Actions**). Workflow `.github/workflows/deploy.yml`:
-   - устанавливает зависимости (`npm ci`) на Node 24;
-   - получает `origin` и `base_path` через `actions/configure-pages` и передаёт их в сборку как `SITE_URL` и `BASE_PATH`;
-   - выполняет `npm run build` и публикует `dist/` через `actions/deploy-pages`.
+Сайт опубликован: **<https://uud-ai.github.io/emotion-in-context/>** (репозиторий <https://github.com/uud-ai/emotion-in-context>, ветка `main`). В настройках репозитория включён источник **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
+Каждый push в `main` (или ручной запуск во вкладке **Actions**) запускает workflow `.github/workflows/deploy.yml`:
+
+1. устанавливает зависимости (`npm ci`) на Node 24;
+2. получает `origin` и `base_path` через `actions/configure-pages` и передаёт их в сборку как `SITE_URL` и `BASE_PATH`;
+3. выполняет `npm run build` и публикует `dist/` через `actions/deploy-pages`.
+
+Если создаёте копию проекта в новом репозитории: создайте репозиторий, отправьте `main`, включите **Settings → Pages → Source → GitHub Actions** и дождитесь первого деплоя.
 
 `astro.config.mjs` читает `SITE_URL` и `BASE_PATH`:
 
@@ -111,7 +116,7 @@ SITE_URL=https://user.github.io BASE_PATH=/emotion-in-context npm run build
 
 Все внутренние ссылки, ассеты и скрипты используют `withBase()` из `src/lib/url.ts`, поэтому сайт корректно работает и в подкаталоге.
 
-> Локальный git-репозиторий инициализирован (ветка `main`, первый коммит сделан). Осталось создать репозиторий на GitHub, отправить `main` и включить GitHub Pages с источником «GitHub Actions».
+> Сайт-проект доступен по адресу `https://<user>.github.io/<repo>/`, поэтому `BASE_PATH` равен `/<repo>` (для этого репозитория — `/emotion-in-context`).
 
 ## Этика и ограничения
 
