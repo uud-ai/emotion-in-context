@@ -64,13 +64,68 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
     toggle.setAttribute('aria-pressed', String(dark));
   };
 
+  type Theme = 'light' | 'dark';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let themeTransition: ViewTransition | null = null;
+
+  const commitTheme = (theme: Theme) => {
+    applyTheme(theme);
+    sync();
+    try { localStorage.setItem('eic-theme', theme); } catch (e) {}
+  };
+
+  // Смена темы с круговой «шторкой» из кнопки (приём Magic UI Animated Theme
+  // Toggler): same-document View Transition + clip-path нового снимка.
+  const switchTheme = () => {
+    const next: Theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => ViewTransition };
+    if (!doc.startViewTransition || reduceMotion.matches || themeTransition) {
+      commitTheme(next);
+      return;
+    }
+
+    const rect = toggle!.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    root.classList.add('theme-vt');
+    const transition = doc.startViewTransition(() => commitTheme(next));
+    themeTransition = transition;
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 520,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {});
+
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        root.classList.remove('theme-vt');
+        themeTransition = null;
+      });
+  };
+
   if (toggle) {
     sync();
     toggle.addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      try { localStorage.setItem('eic-theme', next); } catch (e) {}
-      sync();
+      switchTheme();
     });
     mq.addEventListener('change', (event) => {
       let saved: string | null = null;

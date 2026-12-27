@@ -54,10 +54,10 @@ const downloads = [
   </header>
 
   <section class="container" aria-labelledby="download-title">
-    <div class="section-head" style="margin-bottom: 0">
+    <div class="section-head section-head--ruled" style="margin-bottom: 0" data-reveal>
       <div>
-        <p class="eyebrow">Скачать</p>
-        <h2 class="section-head__title" id="download-title" style="font-size: var(--step-2)">Два формата — одни и те же данные</h2>
+        <p class="eyebrow"><span class="eyebrow__num">01</span> Скачать</p>
+        <h2 class="section-head__title" id="download-title" style="font-size: var(--step-2)">Два формата — <em>одни и те же данные</em></h2>
       </div>
       <div class="section-head__text">
         <p>
@@ -67,9 +67,9 @@ const downloads = [
       </div>
     </div>
 
-    <div class="download-grid">
+    <div class="download-grid" data-reveal-group>
       {downloads.map((item) => (
-        <a class="download-card" href={withBase(item.href)} download>
+        <a class="download-card" href={withBase(item.href)} download data-reveal-item>
           <span class="download-card__icon" aria-hidden="true">
             <Icon name="download" size={20} />
           </span>
@@ -80,7 +80,7 @@ const downloads = [
       ))}
     </div>
 
-    <div class="callout" style="margin-top: 1rem">
+    <div class="callout" style="margin-top: 1rem" data-reveal>
       <strong>Статус:</strong> {project.version}. Таймкоды не сверены
       с видео (<code>timecode: null</code>), интенсивность и валентность —
       предварительная экспертная оценка, двойное кодирование ещё впереди.
@@ -90,10 +90,10 @@ const downloads = [
   <!-- Структура -->
   <section class="section" aria-labelledby="schema-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Схема данных</p>
-          <h2 class="section-head__title" id="schema-title">Что лежит в одной карточке</h2>
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Схема данных</p>
+          <h2 class="section-head__title" id="schema-title">Что лежит в <em>одной карточке</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -106,7 +106,7 @@ const downloads = [
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" data-reveal>
         <table class="data-table">
           <caption class="sr-only">Поля карточки словаря</caption>
           <thead>
@@ -131,8 +131,8 @@ const downloads = [
       </div>
       <p class="table-scroll-hint">На узких экранах таблицу можно прокручивать по горизонтали.</p>
 
-      <div class="two-col" style="margin-top: 1.25rem">
-        <div class="info-card">
+      <div class="two-col" style="margin-top: 1.25rem" data-reveal-group>
+        <div class="info-card" data-reveal-item>
           <h3>Соглашения CSV</h3>
           <ul>
             <li>кодировка UTF-8 с BOM — кириллица корректно открывается в Excel;</li>
@@ -142,7 +142,7 @@ const downloads = [
             <li>логические поля записаны как <code>true</code> / <code>false</code>.</li>
           </ul>
         </div>
-        <div class="info-card">
+        <div class="info-card" data-reveal-item>
           <h3>Как проверить данные</h3>
           <p>
             В репозитории проект запускает <code>npm run validate</code>: скрипт
@@ -163,10 +163,10 @@ const downloads = [
   <!-- Лицензии -->
   <section class="section section--band" aria-labelledby="licenses-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Лицензии и условия</p>
-          <h2 class="section-head__title" id="licenses-title">Что можно брать и на каких условиях</h2>
+          <p class="eyebrow"><span class="eyebrow__num">03</span> Лицензии и условия</p>
+          <h2 class="section-head__title" id="licenses-title">Что можно брать и на <em>каких условиях</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -177,9 +177,9 @@ const downloads = [
         </div>
       </div>
 
-      <div class="role-grid">
+      <div class="role-grid" data-reveal-group>
         {licenses.map((license) => (
-          <article class="info-card">
+          <article class="info-card" data-reveal-item>
             <p class="demo-badge" style="margin-bottom: 0.65rem">{license.badge}</p>
             <h3>{license.title}</h3>
             <p>{license.text}</p>
@@ -187,7 +187,7 @@ const downloads = [
         ))}
       </div>
 
-      <div class="callout callout--accent" style="margin-top: 1.25rem">
+      <div class="callout callout--accent" style="margin-top: 1.25rem" data-reveal>
         <strong>Как сослаться на данные:</strong> «Emotion in Context (2026–2027).
         Словарь эмотивной лексики английского языка по сериалу Desperate Housewives,
         демо-выборка 0.1.0 [данные]. Проект «Сириус.Лето». CC BY 4.0». Укажите
@@ -199,7 +199,7 @@ const downloads = [
 
   <!-- Итог -->
   <section class="container" aria-label="Дальнейшие шаги">
-    <div class="cta-band">
+    <div class="cta-band" data-reveal>
       <div class="cta-band__content">
         <span class="cta-band__eyebrow">Открытая наука · учебный проект</span>
         <h2 class="cta-band__title">Нашли неточность? Это часть исследования</h2>

@@ -89,7 +89,7 @@ const formatExpr = (value: string) =>
 
     <div class="map-layout">
       <!-- График -->
-      <div class="map-chart">
+      <div class="map-chart" data-reveal>
         <div class="map-chart__head">
           <div>
             <h2 class="map-chart__title">Интенсивность × валентность</h2>
@@ -229,11 +229,13 @@ const formatExpr = (value: string) =>
                   data-card-id={card.id}
                   data-emotion={card.emotion}
                   data-type={card.type}
+                  style={`--i:${card.order}`}
                   tabindex="0"
                   role="button"
                   aria-pressed={isDefault ? 'true' : 'false'}
                   aria-label={label}
                 >
+                  <circle class="pulse" cx={x} cy={y} r={R + 6} aria-hidden="true" />
                   <circle class="focus-ring" cx={x} cy={y} r={R + 4} />
                   <circle class="dot" cx={x} cy={y} r={R} />
                   <text class="num" x={x} y={y + 4}>{pad2(card.order)}</text>
@@ -254,8 +256,8 @@ const formatExpr = (value: string) =>
       </div>
 
       <!-- Панель и указатель -->
-      <div class="map-side">
-        <div class="map-panel" id="map-panel">
+      <div class="map-side" data-reveal-group>
+        <div class="map-panel" id="map-panel" data-reveal-item>
           {cards.map((card) => {
             const emotion = taxonomy.emotions.find((e) => e.key === card.emotion);
             const isDefault = card.id === defaultCard.id;
@@ -295,7 +297,7 @@ const formatExpr = (value: string) =>
           })}
         </div>
 
-        <div class="map-index">
+        <div class="map-index" data-reveal-item>
           <h2 class="map-index__title">Указатель карточек</h2>
           <div class="map-index__grid" id="map-index">
             {cards.map((card) => (
@@ -316,7 +318,7 @@ const formatExpr = (value: string) =>
           <p class="sr-only" id="map-live" role="status" aria-live="polite"></p>
         </div>
 
-        <div class="callout map-method-note">
+        <div class="callout map-method-note" data-reveal-item>
           <strong>Предварительная экспертная оценка.</strong> Интенсивность (1–5) и
           валентность (−1…+1) выставлены командой по шкалам и будут перепроверены
           после двойного кодирования. Карта показывает структуру демо-выборки, а не

@@ -1,0 +1,460 @@
+/* ==========================================================================
+   Emotion in Context — слой эффектов и микровзаимодействий
+   Приёмы адаптированы из Magic UI (Noise Texture, Blur Fade, Number Ticker,
+   Scroll Progress, Magic Card, Word Rotate, Animated Theme Toggler),
+   Motion Primitives / 21st.dev (Spotlight, Animated Number, Scroll Fill)
+   и Motion. Всё работает локально: vanilla CSS/JS, без внешних запросов.
+   ========================================================================== */
+
+@property --mx {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+
+/* --------------------------- Бумажное зерно ----------------------------- */
+/* Тонкая SVG-текстура (feTurbulence) поверх фона — «печатная» фактура бумаги. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+:root[data-theme="dark"] body::after { opacity: 0.065; }
+
+/* -------------------------- Прогресс чтения ----------------------------- */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 90;
+  height: 3px;
+  pointer-events: none;
+}
+.scroll-progress__bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--accent), var(--teal) 55%, var(--accent));
+  opacity: 0.92;
+}
+
+/* ------------------------ Шапка при прокрутке --------------------------- */
+.site-header { transition: box-shadow 0.35s ease, background-color 0.3s ease; }
+.site-header.is-scrolled { box-shadow: 0 14px 32px -24px var(--shadow-color); }
+
+/* -------------------- View Transitions между страницами ----------------- */
+/* «Пилюля» активного раздела перелетает между пунктами, а заголовок
+   карточки словаря перетекает в заголовок страницы примера. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link[aria-current="page"] { view-transition-name: nav-pill; }
+  .detail-title { view-transition-name: card-title; }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-group(nav-pill) {
+    animation-duration: 0.5s;
+    animation-timing-function: var(--ease-out);
+    z-index: 30;
+  }
+  ::view-transition-old(nav-pill),
+  ::view-transition-new(nav-pill) {
+    animation-duration: 0.22s;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-group(card-title) {
+    animation-duration: 0.52s;
+    animation-timing-function: var(--ease-out);
+    z-index: 25;
+  }
+  ::view-transition-old(card-title) { animation-duration: 0.24s; }
+  ::view-transition-new(card-title) { animation-duration: 0.34s; }
+
+  /* Смена темы: круговая «шторка» из кнопки (Animated Theme Toggler).
+     Внутренние именованные слои отключаем, чтобы они не выпадали из root. */
+  html.theme-vt .nav-link[aria-current="page"],
+  html.theme-vt .detail-title { view-transition-name: none !important; }
+  html.theme-vt::view-transition-old(root),
+  html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html.theme-vt::view-transition-old(root) { z-index: 1; }
+  html.theme-vt::view-transition-new(root) { z-index: 2; }
+}
+
+/* ------------------- Появление блоков при прокрутке --------------------- */
+/* Скрываем только после того, как JS взвёл элемент (класс is-pending):
+   без JavaScript и при reduce-motion всё сразу видно. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal].is-pending,
+  html.js [data-reveal-group].is-pending > [data-reveal-item] { opacity: 0; }
+}
+
+/* ------------------------ Заголовочные анимации ------------------------- */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes line-up {
+  from { transform: translateY(118%) rotate(1.5deg); }
+  to { transform: translateY(0) rotate(0deg); }
+}
+@keyframes stage-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes float-in {
+  from { opacity: 0; translate: 0 12px; scale: 0.86; }
+}
+/* Четыре способа плюс повтор первого кадра — лента зациклена без рывка. */
+@keyframes rotator-cycle {
+  0%, 17% { transform: translateY(0); }
+  22%, 39% { transform: translateY(calc(var(--rot-h) * -1)); }
+  44%, 61% { transform: translateY(calc(var(--rot-h) * -2)); }
+  66%, 83% { transform: translateY(calc(var(--rot-h) * -3)); }
+  88%, 100% { transform: translateY(calc(var(--rot-h) * -4)); }
+}
+
+/* Маска для строк заголовка: строка выезжает из-под линии */
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.hero__line-in { display: inline-block; }
+
+/* Строка-ротатор «один смысл — четыре способа» */
+.hero__rotator {
+  --rot-h: 3.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  max-width: 35rem;
+  margin-top: 1.3rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--line-strong);
+}
+.hero__rotator-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.hero__rotator-k::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero__rotator-view {
+  flex: 1 1 14rem;
+  min-width: 0;
+  height: var(--rot-h);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.hero__rotator-track { display: block; }
+.hero__rotator-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.08rem;
+  height: var(--rot-h);
+}
+.hero__rotator-type {
+  color: var(--type-color, var(--accent-ink));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.hero__rotator-expr {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem);
+  font-style: italic;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Первый экран главной */
+  .hero__copy > .eyebrow { animation: rise-in 0.7s var(--ease-out) 0.02s backwards; }
+  .hero__title .hero__line-in { animation: line-up 1.05s var(--ease-out) backwards; }
+  .hero__line:nth-child(1) .hero__line-in { animation-delay: 0.1s; }
+  .hero__line:nth-child(2) .hero__line-in { animation-delay: 0.24s; }
+  .hero__lede { animation: rise-in 0.85s var(--ease-out) 0.42s backwards; }
+  .hero__rotator { animation: rise-in 0.8s var(--ease-out) 0.52s backwards; }
+  .hero__rotator-track { animation: rotator-cycle 14s var(--ease-out) 1.9s infinite; }
+  .hero__actions { animation: rise-in 0.8s var(--ease-out) 0.6s backwards; }
+  .hero__meta { animation: rise-in 0.8s var(--ease-out) 0.7s backwards; }
+  .hero__stage { animation: stage-in 1.1s var(--ease-out) 0.28s backwards; }
+  .hero__float--top { animation: float-in 0.75s var(--ease-out) 1s backwards; }
+  .hero__float--bottom { animation: float-in 0.75s var(--ease-out) 1.15s backwards; }
+  .hero__seal { animation: float-in 0.7s var(--ease-out) 1.25s backwards; }
+
+  /* Внутренние страницы */
+  .page-head .breadcrumbs { animation: rise-in 0.6s var(--ease-out) backwards; }
+  .page-head .eyebrow { animation: rise-in 0.7s var(--ease-out) 0.05s backwards; }
+  .page-head__title { animation: rise-in 0.85s var(--ease-out) 0.1s backwards; }
+  .page-head__lede { animation: rise-in 0.85s var(--ease-out) 0.2s backwards; }
+  .page-head__aside { animation: rise-in 0.8s var(--ease-out) 0.28s backwards; }
+
+  .detail-head .breadcrumbs { animation: rise-in 0.6s var(--ease-out) backwards; }
+  .detail-head__meta { animation: rise-in 0.65s var(--ease-out) 0.05s backwards; }
+  .detail-head .detail-title { animation: rise-in 0.85s var(--ease-out) 0.1s backwards; }
+  .detail-head .detail-translation { animation: rise-in 0.8s var(--ease-out) 0.2s backwards; }
+
+  /* При переходе по View Transitions вступительные анимации не нужны:
+     новый кадр сразу становится финальным состоянием страницы. */
+  html.vt-arrival .hero__copy > *,
+  html.vt-arrival .hero__stage,
+  html.vt-arrival .hero__float,
+  html.vt-arrival .hero__seal,
+  html.vt-arrival .hero__title .hero__line-in,
+  html.vt-arrival .page-head .breadcrumbs,
+  html.vt-arrival .page-head .eyebrow,
+  html.vt-arrival .page-head__title,
+  html.vt-arrival .page-head__lede,
+  html.vt-arrival .page-head__aside,
+  html.vt-arrival .detail-head .breadcrumbs,
+  html.vt-arrival .detail-head__meta,
+  html.vt-arrival .detail-head .detail-title,
+  html.vt-arrival .detail-head .detail-translation { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__rotator-view { height: auto; -webkit-mask-image: none; mask-image: none; }
+  .hero__rotator-track { transform: none; }
+  .hero__rotator-item { display: none; height: auto; }
+  .hero__rotator-item:first-child { display: flex; }
+}
+
+/* --------------------------- Кнопка с бликом ---------------------------- */
+/* Shimmer / Shine: световой блик проходит по основной кнопке при наведении. */
+.btn--primary,
+.btn--accent { position: relative; overflow: hidden; isolation: isolate; }
+.btn--primary::after,
+.btn--accent::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  z-index: -1;
+  width: 42%;
+  background: linear-gradient(100deg, transparent 0%, color-mix(in oklch, var(--bg) 52%, transparent) 50%, transparent 100%);
+  transform: translateX(-190%) skewX(-18deg);
+  transition: transform 0.85s var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover::after,
+  .btn--primary:focus-visible::after,
+  .btn--accent:hover::after,
+  .btn--accent:focus-visible::after { transform: translateX(380%) skewX(-18deg); }
+}
+
+/* --------------------- Рост столбиков диаграмм -------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .bar-list .bar-row__fill {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 1.05s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  html.js .bar-list.is-inview .bar-row__fill { transform: scaleX(1); }
+  .bar-list .bar-row:nth-child(1) { --i: 0; }
+  .bar-list .bar-row:nth-child(2) { --i: 1; }
+  .bar-list .bar-row:nth-child(3) { --i: 2; }
+  .bar-list .bar-row:nth-child(4) { --i: 3; }
+  .bar-list .bar-row:nth-child(5) { --i: 4; }
+  .bar-list .bar-row:nth-child(6) { --i: 5; }
+}
+
+/* ------------------- Подсветка карточек за курсором --------------------- */
+/* Spotlight / Magic Card: мягкое цветное пятно следует за курсором.
+   Слой декоративный (pointer-events: none) и не мешает клику по карточке. */
+.has-glow { position: relative; }
+.has-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--glow-color, var(--accent)) 15%, transparent), transparent 64%);
+}
+.has-glow.is-lit::after { opacity: 1; }
+.card-tile.has-glow { --glow-color: var(--emotion, var(--accent)); }
+.type-card.has-glow { --glow-color: var(--type-color, var(--accent)); }
+.info-card.has-glow,
+.role-card.has-glow,
+.download-card.has-glow,
+.method-step.has-glow,
+.person.has-glow,
+.aside-card.has-glow,
+.curator-card.has-glow { --glow-color: var(--accent); }
+
+/* ------------- Наклон и блик specimen в первом экране (tilt) ------------- */
+.hero__stage {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 40%;
+}
+.specimen {
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(-1.6deg);
+  transition: transform 0.55s var(--ease-out);
+}
+.hero__stage.is-tilting .specimen { transition: transform 0.14s linear; }
+.specimen__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(290px circle at var(--gx) var(--gy), color-mix(in oklch, white 38%, transparent), transparent 68%);
+  mix-blend-mode: soft-light;
+}
+.hero__stage.is-tilting .specimen__glare { opacity: 0.9; }
+@media (hover: none), (pointer: coarse) {
+  .specimen { transform: rotate(-1.6deg); }
+}
+
+/* ------------------- Пульс выбранной точки на карте --------------------- */
+.map-svg .map-point .pulse {
+  fill: none;
+  stroke: var(--emotion, var(--accent));
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes map-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+@keyframes map-point-in {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-svg .map-point {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: map-point-in 0.55s var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms + 180ms);
+  }
+  .map-svg .map-point.is-active .pulse { animation: map-pulse 2.1s var(--ease-out) 2; }
+  .map-panel__item:not([hidden]) { animation: panel-in 0.42s var(--ease-out) both; }
+}
+
+/* ---------------------- Словарь: вход карточек -------------------------- */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes count-bump {
+  0% { transform: scale(0.82); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-tile.is-entering {
+    animation: card-enter 0.42s var(--ease-out) backwards;
+    animation-delay: calc(var(--enter-i, 0) * 32ms);
+  }
+  .results-count.is-bump {
+    display: inline-block;
+    animation: count-bump 0.3s var(--ease-out);
+  }
+}
+
+/* ---------------------------- Самопроверка ------------------------------ */
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes quiz-bar-in {
+  from { transform: scaleX(0); }
+}
+.quiz-progress__fill { transform-origin: 0 50%; }
+.no-enter { animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-progress__fill { animation: quiz-bar-in 0.62s var(--ease-out) backwards; }
+  .quiz-kind { animation: rise-in 0.45s var(--ease-out) backwards; }
+  .quiz-prompt { animation: rise-in 0.52s var(--ease-out) 0.05s backwards; }
+  .quiz-quote { animation: rise-in 0.52s var(--ease-out) 0.11s backwards; }
+  .quiz-options { animation: rise-in 0.52s var(--ease-out) 0.15s backwards; }
+  .quiz-option[data-state] .quiz-option__key { animation: pop-in 0.38s var(--ease-out) backwards; }
+  .quiz-feedback { animation: rise-in 0.45s var(--ease-out) backwards; }
+  .quiz-result__score,
+  .quiz-result__title,
+  .quiz-result__text,
+  .quiz-result .quiz-review,
+  .quiz-result__actions { animation: rise-in 0.7s var(--ease-out) backwards; }
+  .quiz-result__score { animation-duration: 0.55s; }
+  .quiz-result__title { animation-delay: 0.08s; }
+  .quiz-result__text { animation-delay: 0.16s; }
+  .quiz-result .quiz-review { animation-delay: 0.22s; }
+  .quiz-result__actions { animation-delay: 0.28s; }
+}
+
+/* ------------------------ Оглавление методики --------------------------- */
+.aside-links a.is-active {
+  border-color: color-mix(in oklch, var(--accent) 55%, var(--line));
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.aside-links a.is-active small { color: var(--accent-ink); }
+
+/* ------------------------------ Прочее ---------------------------------- */
+.download-card__icon { transition: transform 0.35s var(--ease-out), background-color 0.25s ease; }
+.download-card:hover .download-card__icon { transform: translateY(-2px) rotate(-6deg); }
+
+/* Печать: убираем зерно, прогресс и декоративные слои, показываем данные */
+@media print {
+  body::after,
+  .scroll-progress,
+  .has-glow::after,
+  .specimen__glare { display: none !important; }
+  html.js .bar-list .bar-row__fill { transform: none !important; }
+  [data-reveal],
+  [data-reveal-item] { opacity: 1 !important; transform: none !important; }
+}

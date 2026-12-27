@@ -92,7 +92,7 @@ const statusLabels: Record<Card['status'], string> = {
   <div class="container detail-layout">
     <div class="detail-main">
       <!-- Цитата -->
-      <div class="detail-quote-card" data-emotion={card.emotion}>
+      <div class="detail-quote-card" data-emotion={card.emotion} data-reveal>
         <blockquote class="detail-quote-card__quote">
           <p lang="en">{card.quoteEn}</p>
         </blockquote>
@@ -108,7 +108,7 @@ const statusLabels: Record<Card['status'], string> = {
         </div>
       </div>
 
-      <details class="detail-context" open>
+      <details class="detail-context" open data-reveal>
         <summary>Контекст сцены</summary>
         <div class="detail-context__body">
           <p>{card.contextRu}</p>
@@ -116,7 +116,7 @@ const statusLabels: Record<Card['status'], string> = {
       </details>
 
       <!-- Цепочка -->
-      <section class="detail-section" aria-labelledby="chain-title">
+      <section class="detail-section" aria-labelledby="chain-title" data-reveal>
         <h2 class="detail-section__title" id="chain-title">Цепочка смысла</h2>
         <p>
           Как ситуация превращается в оценку, оценка — в эмоцию, а эмоция находит
@@ -126,7 +126,7 @@ const statusLabels: Record<Card['status'], string> = {
       </section>
 
       <!-- Значение -->
-      <section class="detail-section" aria-labelledby="meaning-title">
+      <section class="detail-section" aria-labelledby="meaning-title" data-reveal>
         <h2 class="detail-section__title" id="meaning-title">Значение и употребление</h2>
         <p>{card.meaningRu}</p>
         <div class="detail-block">
@@ -136,7 +136,7 @@ const statusLabels: Record<Card['status'], string> = {
       </section>
 
       <!-- Разбор -->
-      <section class="detail-section" aria-labelledby="analysis-title">
+      <section class="detail-section" aria-labelledby="analysis-title" data-reveal>
         <h2 class="detail-section__title" id="analysis-title">Языковой разбор</h2>
         <p>{card.analysisRu}</p>
 
@@ -167,15 +167,15 @@ const statusLabels: Record<Card['status'], string> = {
 
       <!-- Похожие -->
       <section class="detail-bottom" aria-labelledby="related-title">
-        <div class="section-head" style="margin-bottom: 1rem">
+        <div class="section-head detail-bottom__head" data-reveal>
           <div>
             <p class="eyebrow">Рядом в словаре</p>
             <h2 class="section-head__title" id="related-title" style="font-size: var(--step-2)">Похожие примеры</h2>
           </div>
           <a class="link-arrow" href={withBase('/dictionary/')}>Весь словарь <Icon name="arrow-right" size={16} /></a>
         </div>
-        <div class="related-grid">
-          {related.map((item) => <CardTile card={item} headingLevel="h3" />)}
+        <div class="related-grid" data-reveal-group>
+          {related.map((item) => <CardTile card={item} headingLevel="h3" data-reveal-item />)}
         </div>
 
         <nav class="prev-next" aria-label="Соседние карточки">

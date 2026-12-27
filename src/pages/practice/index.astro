@@ -89,22 +89,22 @@ const fallbackQuestions = quiz.questions.map((question) => ({
         Вопросы составлены командой по демо-выборке из {stats.total} карточек.
       </p>
 
-      <div class="practice-aside-grid">
-        <div class="info-card">
+      <div class="practice-aside-grid" data-reveal-group>
+        <div class="info-card" data-reveal-item>
           <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Что проверяем</h2>
           <p>
             Умение замечать эмоцию там, где нет прямого слова: в оценке, идиоме,
             метафоре и контексте. Это не тест на знание сериала.
           </p>
         </div>
-        <div class="info-card">
+        <div class="info-card" data-reveal-item>
           <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Как устроены вопросы</h2>
           <p>
             После каждого ответа открывается пояснение и ссылка на карточку
             словаря. Можно отвечать наугад — важнее разобраться в объяснении.
           </p>
         </div>
-        <div class="info-card">
+        <div class="info-card" data-reveal-item>
           <h2 style="font-size:1.16rem;line-height:1.2;margin-bottom:0.45rem">Что дальше</h2>
           <p>
             Загляните в <a href={withBase('/dictionary/')}>словарь</a> и на{' '}

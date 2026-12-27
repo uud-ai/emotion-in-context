@@ -22,8 +22,19 @@ const specimenEmotion = getEmotion(specimen.emotion);
 const specimenType = getType(specimen.type);
 const anatomy = getCardOrThrow('nowhere-near-ready-to-laugh');
 const anatomyEmotion = getEmotion(anatomy.emotion);
+const anatomyType = getType(anatomy.type);
 const total = stats.total;
 const pct = (n: number) => Math.round((n / total) * 100);
+
+// Один и тот же гнев (anger) в четырёх способах выражения — для строки-ротатора.
+const rotatorCards = ['furious', 'anger-management', 'tear-my-hair-out', 'end-of-patience'].map((id) => {
+  const card = getCardOrThrow(id);
+  return {
+    type: card.type,
+    typeLabel: getType(card.type).shortLabel,
+    expression: card.expression,
+  };
+});
 
 const methodSteps = [
   {
@@ -56,11 +67,11 @@ const methodSteps = [
   <!-- ───────────────────────────── Hero ───────────────────────────── -->
   <section class="hero">
     <div class="container hero__grid">
-      <div class="hero__copy fade-up">
+      <div class="hero__copy">
         <p class="eyebrow">Словарь эмотивной лексики · {project.corpusShort}</p>
         <h1 class="hero__title">
-          <span class="hero__line">Эмоция</span>
-          <span class="hero__line"><em>в контексте</em></span>
+          <span class="hero__line"><span class="hero__line-in">Эмоция</span></span>
+          <span class="hero__line"><span class="hero__line-in"><em>в контексте</em></span></span>
         </h1>
         <p class="hero__lede">
           Как английский язык называет чувства, прячет их в образах и доверяет
@@ -68,6 +79,26 @@ const methodSteps = [
           эпизодов — от прямой ярости <span lang="en">furious</span> до тонущей
           женщины в поисках спасательного круга.
         </p>
+
+        <div class="hero__rotator">
+          <span class="hero__rotator-k" aria-hidden="true">гнев · 4 способа</span>
+          <span class="hero__rotator-view" aria-hidden="true">
+            <span class="hero__rotator-track">
+              {[...rotatorCards, rotatorCards[0]].map((item) => (
+                <span class="hero__rotator-item" data-type={item.type}>
+                  <span class="hero__rotator-type">{item.typeLabel}</span>
+                  <span class="hero__rotator-expr" lang="en">{item.expression}</span>
+                </span>
+              ))}
+            </span>
+          </span>
+          <span class="sr-only">
+            Один и тот же гнев можно выразить четырьмя способами: прямо — {rotatorCards[0].expression};
+            оценкой — {rotatorCards[1].expression}; образом — {rotatorCards[2].expression};
+            контекстом — {rotatorCards[3].expression}.
+          </span>
+        </div>
+
         <div class="hero__actions">
           <a class="btn btn--primary" href={withBase('/dictionary/')}>
             Открыть словарь
@@ -85,7 +116,7 @@ const methodSteps = [
         </div>
       </div>
 
-      <div class="hero__stage fade-up fade-up--delay" aria-label={`Пример карточки: ${specimen.expression}`}>
+      <div class="hero__stage" aria-label={`Пример карточки: ${specimen.expression}`}>
         <span class="hero__shape hero__shape--one" aria-hidden="true"></span>
         <span class="hero__shape hero__shape--two" aria-hidden="true"></span>
 
@@ -95,6 +126,7 @@ const methodSteps = [
         </div>
 
         <article class="specimen" data-emotion={specimen.emotion} data-type={specimen.type}>
+          <span class="specimen__glare" aria-hidden="true"></span>
           <div class="specimen__top">
             <span>{episodeCode(specimen.season, specimen.episode)} · {taxonomy.sceneTypes[specimen.sceneType].toLowerCase()}</span>
             <span class="specimen__num">{pad2(specimen.order)} / {stats.total}</span>
@@ -130,21 +162,21 @@ const methodSteps = [
 
   <!-- ───────────────────────── Статистика ─────────────────────────── -->
   <section aria-label="Выборка в цифрах" class="container">
-    <div class="stat-strip">
+    <div class="stat-strip" data-reveal>
       <div class="stat">
-        <div class="stat__value">{stats.total} <small>из 80–120</small></div>
+        <div class="stat__value"><span class="stat__num" data-count-to={stats.total}>{stats.total}</span> <small>из 80–120</small></div>
         <div class="stat__label">карточек в открытой демо-выборке; полный корпус — цель проекта</div>
       </div>
       <div class="stat">
-        <div class="stat__value">{stats.types} <small>способа</small></div>
+        <div class="stat__value"><span class="stat__num" data-count-to={stats.types}>{stats.types}</span> <small>способа</small></div>
         <div class="stat__label">прямое называние, оценка, образ и контекст</div>
       </div>
       <div class="stat">
-        <div class="stat__value">{stats.emotions} <small>категорий</small></div>
+        <div class="stat__value"><span class="stat__num" data-count-to={stats.emotions}>{stats.emotions}</span> <small>категорий</small></div>
         <div class="stat__label">от гнева и страха до вины, смущения и любви</div>
       </div>
       <div class="stat">
-        <div class="stat__value">{stats.episodes} <small>эпизода</small></div>
+        <div class="stat__value"><span class="stat__num" data-count-to={stats.episodes}>{stats.episodes}</span> <small>эпизода</small></div>
         <div class="stat__label">S01E02–S01E04, диалоги и голос за кадром</div>
       </div>
     </div>
@@ -153,30 +185,23 @@ const methodSteps = [
   <!-- ─────────────────────── Анатомия примера ─────────────────────── -->
   <section class="section" id="anatomy">
     <div class="container anatomy">
-      <div class="anatomy__intro">
-        <p class="eyebrow">Анатомия примера</p>
-        <h2 class="section-head__title">От ситуации к слову — и обратно</h2>
-        <p class="lede" style="margin-top: 1rem">
+      <div class="anatomy__intro" data-reveal>
+        <p class="eyebrow"><span class="eyebrow__num">01</span> Анатомия примера</p>
+        <h2 class="section-head__title">От ситуации к слову — и <em>обратно</em></h2>
+        <p class="lede anatomy__lede">
           Одно и то же чувство можно назвать прямо, оценить, спрятать в метафору
           или оставить на догадку собеседнику. Мы раскладываем каждую реплику
           на четыре шага, чтобы увидеть, где именно рождается эмоция.
         </p>
 
-        <div class="anatomy__quote">
+        <div class="anatomy__meta">
           <TypeBadge type={anatomy.type} />
           <EmotionPill emotion={anatomy.emotion} />
           <span>{episodeCode(anatomy.season, anatomy.episode)} · {anatomy.speaker}</span>
         </div>
 
-        <blockquote class="specimen__quote" data-emotion={anatomy.emotion}>
-          <p lang="en">{anatomy.quoteEn}</p>
-          <cite style="color: var(--muted); font-family: var(--font-sans); font-size: 0.76rem; font-style: normal; display: block; margin-top: 0.5rem">
-            {anatomy.quoteRu}
-          </cite>
-        </blockquote>
-
         <div class="anatomy__note">
-          <span aria-hidden="true" style="color: var(--accent-ink); font-family: var(--font-serif); font-size: 1.4rem; line-height: 1">“</span>
+          <span class="anatomy__note-mark" aria-hidden="true">“</span>
           <p>
             <strong>Слова эмоции нет.</strong> Но контекст — нелепая ситуация и
             просьба «без шуток» — подсказывает: Сьюзан смущена и ещё не готова
@@ -184,15 +209,29 @@ const methodSteps = [
           </p>
         </div>
 
-        <div class="btn-row" style="margin-top: 1.5rem">
+        <div class="btn-row anatomy__cta">
           <a class="link-arrow" href={withBase(`/dictionary/${anatomy.id}/`)}>
             Разобрать карточку целиком <Icon name="arrow-right" />
           </a>
         </div>
       </div>
 
-      <div>
+      <div class="anatomy__board" data-emotion={anatomy.emotion} data-type={anatomy.type} data-reveal>
+        <div class="anatomy__board-top">
+          <span>Разбор примера · {pad2(anatomy.order)} / {stats.total}</span>
+          <span class="is-accent">{anatomyType.shortLabel} · {episodeCode(anatomy.season, anatomy.episode)}</span>
+        </div>
+        <p class="anatomy__board-title" lang="en">{anatomy.quoteEn}</p>
+        <p class="anatomy__board-ru">{anatomy.quoteRu}</p>
+
         <ChainDiagram card={anatomy} />
+
+        <div class="anatomy__board-foot">
+          <EmotionPill emotion={anatomy.emotion} />
+          <span>
+            <strong>{anatomy.speaker}</strong> · {taxonomy.sceneTypes[anatomy.sceneType].toLowerCase()}
+          </span>
+        </div>
       </div>
     </div>
   </section>
@@ -200,10 +239,10 @@ const methodSteps = [
   <!-- ────────────────────── Четыре способа ─────────────────────────── -->
   <section class="section section--band" id="ways">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Типология</p>
-          <h2 class="section-head__title">Четыре способа, которыми язык говорит о чувствах</h2>
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Типология</p>
+          <h2 class="section-head__title">Четыре способа, которыми язык говорит о <em>чувствах</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -214,12 +253,13 @@ const methodSteps = [
         </div>
       </div>
 
-      <div class="type-grid">
+      <div class="type-grid" data-reveal-group>
         {taxonomy.types.map((type, index) => (
           <a
             class="type-card"
             href={withBase(`/dictionary/?type=${type.key}`)}
             data-type={type.key}
+            data-reveal-item
           >
             <div class="type-card__top">
               <span class="type-card__num">{pad2(index + 1)}</span>
@@ -242,17 +282,17 @@ const methodSteps = [
   <!-- ─────────────────────── Избранные карточки ───────────────────── -->
   <section class="section" id="featured">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Избранное</p>
-          <h2 class="section-head__title">Три входа в словарь</h2>
+          <p class="eyebrow"><span class="eyebrow__num">03</span> Избранное</p>
+          <h2 class="section-head__title">Три входа в <em>словарь</em></h2>
         </div>
         <div class="section-head__text">
           <p>
             Начните с этих примеров: ярость, названная прямо; отчаяние, спрятанное
             в развёрнутой метафоре; и любовь, оправдывающая себя афоризмом.
           </p>
-          <div style="margin-top: 1rem">
+          <div class="section-head__cta">
             <a class="link-arrow" href={withBase('/dictionary/')}>
               Все {stats.total} карточек <Icon name="arrow-right" />
             </a>
@@ -260,9 +300,9 @@ const methodSteps = [
         </div>
       </div>
 
-      <div class="featured-grid">
+      <div class="featured-grid" data-reveal-group>
         {featuredCards.map((card) => (
-          <CardTile card={card} featured headingLevel="h3" />
+          <CardTile card={card} featured headingLevel="h3" data-reveal-item />
         ))}
       </div>
     </div>
@@ -271,10 +311,10 @@ const methodSteps = [
   <!-- ─────────────────────── Выборка в цифрах ─────────────────────── -->
   <section class="section section--tight" id="data-preview">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Демо-выборка в цифрах</p>
-          <h2 class="section-head__title">Что уже размечено</h2>
+          <p class="eyebrow"><span class="eyebrow__num">04</span> Демо-выборка в цифрах</p>
+          <h2 class="section-head__title">Что уже <em>размечено</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -286,7 +326,7 @@ const methodSteps = [
       </div>
 
       <div class="data-panels">
-        <div class="data-panel">
+        <div class="data-panel" data-reveal>
           <h3 class="data-panel__title">По категориям эмоций</h3>
           <div class="bar-list">
             {taxonomy.emotions.map((emotion) => {
@@ -304,7 +344,7 @@ const methodSteps = [
           </div>
         </div>
 
-        <div class="data-panel">
+        <div class="data-panel" data-reveal>
           <h3 class="data-panel__title">По способу выражения</h3>
           <div class="bar-list">
             {taxonomy.types.map((type) => {
@@ -320,12 +360,12 @@ const methodSteps = [
               );
             })}
           </div>
-          <div class="callout" style="margin-top: 1.25rem">
+          <div class="callout data-panel__callout">
             <strong>Почему образов больше всего?</strong> В голосе за кадром и
             диалогах герои часто описывают чувство через сцену или вещь: тонущая
             женщина, спасательный круг, вырванные волосы.
           </div>
-          <div class="btn-row" style="margin-top: 1.1rem">
+          <div class="btn-row data-panel__actions">
             <a class="btn btn--ghost btn--sm" href={withBase('/map/')}>Карта эмоций</a>
             <a class="btn btn--ghost btn--sm" href={withBase('/data/')}>Скачать данные</a>
           </div>
@@ -337,10 +377,10 @@ const methodSteps = [
   <!-- ─────────────────────────── Метод ────────────────────────────── -->
   <section class="section" id="method-preview">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Как мы работаем</p>
-          <h2 class="section-head__title">Четыре шага от реплики к карточке</h2>
+          <p class="eyebrow"><span class="eyebrow__num">05</span> Как мы работаем</p>
+          <h2 class="section-head__title">Четыре шага от реплики к <em>карточке</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -348,7 +388,7 @@ const methodSteps = [
             достоверности разметки. Подробности, ограничения и этические правила —
             в разделе «Методика».
           </p>
-          <div style="margin-top: 1rem">
+          <div class="section-head__cta">
             <a class="link-arrow" href={withBase('/method/')}>
               Методика и ограничения <Icon name="arrow-right" />
             </a>
@@ -356,9 +396,9 @@ const methodSteps = [
         </div>
       </div>
 
-      <ol class="steps">
+      <ol class="steps" data-reveal-group>
         {methodSteps.map((step) => (
-          <li class="method-step">
+          <li class="method-step" data-reveal-item>
             <span class="method-step__num">{step.n}</span>
             <h3 class="method-step__title">{step.title}</h3>
             <p class="method-step__text">{step.text}</p>
@@ -366,7 +406,7 @@ const methodSteps = [
         ))}
       </ol>
 
-      <div class="callout" style="margin-top: 1.5rem">
+      <div class="callout method-callout" data-reveal>
         <strong>Демо-статус.</strong> Сейчас опубликовано {stats.total} карточек из
         целевых 80–120. Цитаты и говорящие сверены с транскриптами; таймкоды
         появятся после сверки с видео. Все оценки интенсивности и валентности —
@@ -378,7 +418,7 @@ const methodSteps = [
   <!-- ───────────────────────────── CTA ────────────────────────────── -->
 
   <section class="container" aria-label="Перейти к самопроверке">
-    <div class="cta-band">
+    <div class="cta-band" data-reveal>
       <div class="cta-band__content">
         <span class="cta-band__eyebrow">Самопроверка · 5 вопросов</span>
         <h2 class="cta-band__title">Слышите ли вы эмоцию, когда её не называют?</h2>

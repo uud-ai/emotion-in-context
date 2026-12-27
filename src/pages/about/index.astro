@@ -39,8 +39,8 @@ const description =
   <!-- Паспорт -->
   <section class="section--tight container" aria-labelledby="passport-title">
     <div class="content-grid">
-      <div>
-        <p class="eyebrow">Паспорт проекта</p>
+      <div data-reveal>
+        <p class="eyebrow"><span class="eyebrow__num">01</span> Паспорт проекта</p>
         <h2 class="section-head__title" id="passport-title" style="font-size: var(--step-2)">Что мы делаем и для кого</h2>
         <div class="prose" style="margin-top: 1rem">
           <p>
@@ -60,7 +60,7 @@ const description =
         </div>
       </div>
 
-      <div class="aside-card">
+      <div class="aside-card" data-reveal>
         <h2 class="aside-card__title">Карточка проекта</h2>
         <dl class="aside-list">
           <div class="aside-row"><dt>Программа</dt><dd>{project.program}</dd></div>
@@ -78,10 +78,10 @@ const description =
   <!-- Команда -->
   <section class="section section--band" aria-labelledby="team-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Команда · участницы и куратор</p>
-          <h2 class="section-head__title" id="team-title">Кто работал над проектом</h2>
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Команда · участницы и куратор</p>
+          <h2 class="section-head__title" id="team-title">Кто работал над <em>проектом</em></h2>
         </div>
         <div class="section-head__text">
           <p>
@@ -95,9 +95,9 @@ const description =
       <div class="team-roster">
         <div>
           <h3 class="roster-label">Участницы команды</h3>
-          <ul class="people-grid">
+          <ul class="people-grid" data-reveal-group>
             {teamMembers.map((member) => (
-              <li class="person">
+              <li class="person" data-reveal-item>
                 <span class="person__avatar" aria-hidden="true">{member.initials}</span>
                 <span class="person__name">{member.name}</span>
               </li>
@@ -105,7 +105,7 @@ const description =
           </ul>
         </div>
 
-        <article class="curator-card" aria-labelledby="curator-name">
+        <article class="curator-card" aria-labelledby="curator-name" data-reveal>
           <div class="role-card__top">
             <span>Куратор</span>
             <span>наставник от ИГУ</span>
@@ -122,9 +122,9 @@ const description =
       </div>
 
       <h3 class="roster-label roster-label--spaced">Роли в команде</h3>
-      <div class="role-grid role-grid--roles">
+      <div class="role-grid role-grid--roles" data-reveal-group>
         {roles.map((role) => (
-          <article class:list={['role-card', role.lead && 'role-card--lead']}>
+          <article class:list={['role-card', role.lead && 'role-card--lead']} data-reveal-item>
             <div class="role-card__top">
               <span>{role.code}</span>
               <span>{role.zone}</span>
@@ -136,7 +136,7 @@ const description =
         ))}
       </div>
 
-      <div class="callout" style="margin-top: 1.25rem">
+      <div class="callout" style="margin-top: 1.25rem" data-reveal>
         <strong>Что мы публикуем.</strong> {teamNote}
       </div>
     </div>
@@ -146,17 +146,17 @@ const description =
   <section class="section" aria-labelledby="timeline-title">
     <div class="container content-grid">
       <div>
-        <p class="eyebrow">Календарь · 2027</p>
-        <h2 class="section-head__title" id="timeline-title" style="font-size: var(--step-3)">Ключевые сроки</h2>
+        <p class="eyebrow"><span class="eyebrow__num">03</span> Календарь · 2027</p>
+        <h2 class="section-head__title" id="timeline-title" style="font-size: var(--step-3)">Ключевые <em>сроки</em></h2>
         <p class="lede" style="margin-top: 1rem; max-width: 44rem">
           Проект идёт в 2026–2027 учебном году. Ниже — ориентиры по этапам
           регионального трека «Сириус.Лето»; точные даты объявляются
           организаторами.
         </p>
 
-        <ol class="timeline">
+        <ol class="timeline" data-reveal-group>
           {timeline.map((item) => (
-            <li>
+            <li data-reveal-item>
               <time datetime="2027">{item.when}</time>
               <div>
                 <strong>{item.title}</strong>
@@ -168,7 +168,7 @@ const description =
       </div>
 
       <aside class="content-aside" aria-label="Этап проекта">
-        <div class="aside-card">
+        <div class="aside-card" data-reveal>
           <h2 class="aside-card__title">Где мы сейчас</h2>
           <p class="small" style="color: var(--ink-2); line-height: 1.6">
             Собрана демо-выборка из {stats.total} карточек, запущены словарь, карта
@@ -191,14 +191,14 @@ const description =
   <!-- Принципы -->
   <section class="section section--band" aria-labelledby="principles-title">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--ruled" data-reveal>
         <div>
-          <p class="eyebrow">Принципы</p>
-          <h2 class="section-head__title" id="principles-title">Как мы работаем с материалом и людьми</h2>
+          <p class="eyebrow"><span class="eyebrow__num">04</span> Принципы</p>
+          <h2 class="section-head__title" id="principles-title">Как мы работаем с материалом и <em>людьми</em></h2>
         </div>
       </div>
-      <div class="role-grid" style="margin-top: 0">
-        <article class="info-card info-card--accent">
+      <div class="role-grid" style="margin-top: 0" data-reveal-group>
+        <article class="info-card info-card--accent" data-reveal-item>
           <h3>Минимум чужого контента</h3>
           <p>
             Только короткие текстовые цитаты с указанием сезона, эпизода и
@@ -206,7 +206,7 @@ const description =
             Сцены 18+ исключены; чувствительные цитаты утверждает наставник.
           </p>
         </article>
-        <article class="info-card info-card--teal">
+        <article class="info-card info-card--teal" data-reveal-item>
           <h3>Бережное отношение к данным</h3>
           <p>
             Школы, классы, регионы и контакты несовершеннолетних не публикуются.
@@ -214,7 +214,7 @@ const description =
             анонимны, без отправки ответов на сервер, cookies и трекеров.
           </p>
         </article>
-        <article class="info-card">
+        <article class="info-card" data-reveal-item>
           <h3>Честность о статусе</h3>
           <p>
             Мы помечаем демо-выборку, предварительные оценки и несверенные
@@ -228,7 +228,7 @@ const description =
 
   <!-- Финал -->
   <section class="container" aria-label="Перейти к материалам">
-    <div class="cta-band">
+    <div class="cta-band" data-reveal>
       <div class="cta-band__content">
         <span class="cta-band__eyebrow">Материалы проекта</span>
         <h2 class="cta-band__title">Начните со словаря или загляните в данные</h2>

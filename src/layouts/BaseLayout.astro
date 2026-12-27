@@ -6,6 +6,7 @@ import '@fontsource-variable/golos-text/index.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/pages.css';
+import '../styles/effects.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { canonicalUrl, withBase } from '../lib/url';
@@ -61,8 +62,16 @@ const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.gith
     <script is:inline>
       (function () {
         var root = document.documentElement;
+        root.classList.add('js');
         var meta = document.querySelector('meta[name="theme-color"]');
         var colors = { light: '#f8f2e7', dark: '#160f09' };
+        // Если пользователь только что перешёл по внутренней ссылке,
+        // не повторяем вступительные CSS-анимации: их заменяет View Transition.
+        try {
+          var navAt = Number(sessionStorage.getItem('eic-nav') || 0);
+          if (navAt) sessionStorage.removeItem('eic-nav');
+          if (navAt && Date.now() - navAt < 3000) root.classList.add('vt-arrival');
+        } catch (e) {}
         var apply = function (theme) {
           root.dataset.theme = theme;
           if (meta) meta.setAttribute('content', colors[theme]);
@@ -85,10 +94,14 @@ const ogImage = new URL(withBase('/og.png'), Astro.site ?? 'https://example.gith
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти к содержанию</a>
+    <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span></div>
     <SiteHeader />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
+    <script>
+      import '../scripts/enhance';
+    </script>
   </body>
 </html>
