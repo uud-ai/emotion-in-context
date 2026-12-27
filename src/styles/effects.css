@@ -1,9 +1,10 @@
 /* ==========================================================================
    Emotion in Context — слой эффектов и микровзаимодействий
    Приёмы адаптированы из Magic UI (Noise Texture, Blur Fade, Number Ticker,
-   Scroll Progress, Magic Card, Word Rotate, Animated Theme Toggler),
-   Motion Primitives / 21st.dev (Spotlight, Animated Number, Scroll Fill)
-   и Motion. Всё работает локально: vanilla CSS/JS, без внешних запросов.
+   Scroll Progress, Magic Card, Animated Theme Toggler),
+   Motion Primitives / 21st.dev (Spotlight, Animated Number, Scroll Fill,
+   Tabs с автопрокруткой) и Motion. Всё работает локально: vanilla CSS/JS,
+   без внешних запросов.
    ========================================================================== */
 
 @property --mx {
@@ -121,13 +122,17 @@ body::after {
 @keyframes float-in {
   from { opacity: 0; translate: 0 12px; scale: 0.86; }
 }
-/* Четыре способа плюс повтор первого кадра — лента зациклена без рывка. */
-@keyframes rotator-cycle {
-  0%, 17% { transform: translateY(0); }
-  22%, 39% { transform: translateY(calc(var(--rot-h) * -1)); }
-  44%, 61% { transform: translateY(calc(var(--rot-h) * -2)); }
-  66%, 83% { transform: translateY(calc(var(--rot-h) * -3)); }
-  88%, 100% { transform: translateY(calc(var(--rot-h) * -4)); }
+/* Таймер автопоказа: полоска в активной вкладке растёт 7 секунд, по её
+   завершении JS переключает способ. Пауза замораживает полоску. */
+@keyframes deck-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* «Чернильный» мазок цвета выбранного способа при смене карточки */
+@keyframes ink-wash {
+  0% { opacity: 0; transform: translate3d(-22%, -10%, 0) scale(0.82); }
+  26% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(18%, 9%, 0) scale(1.14); }
 }
 
 /* Маска для строк заголовка: строка выезжает из-под линии */
@@ -139,86 +144,33 @@ body::after {
 }
 .hero__line-in { display: inline-block; }
 
-/* Строка-ротатор «один смысл — четыре способа» */
-.hero__rotator {
-  --rot-h: 3.15rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.9rem;
-  max-width: 35rem;
-  margin-top: 1.3rem;
-  padding-top: 0.85rem;
-  border-top: 1px dashed var(--line-strong);
-}
-.hero__rotator-k {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: none;
-  color: var(--muted);
-  font-size: 0.66rem;
-  font-weight: 650;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-.hero__rotator-k::before {
-  content: "";
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.hero__rotator-view {
-  flex: 1 1 14rem;
-  min-width: 0;
-  height: var(--rot-h);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
-}
-.hero__rotator-track { display: block; }
-.hero__rotator-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.08rem;
-  height: var(--rot-h);
-}
-.hero__rotator-type {
-  color: var(--type-color, var(--accent-ink));
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-.hero__rotator-expr {
-  overflow: hidden;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem);
-  font-style: italic;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* Автопоказ и «чернильный» переход карточки-образца */
+.hero__deck { --deck-duration: 7000ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck[data-autoplay="playing"] .deck-tab[aria-selected="true"] .deck-tab__bar,
+  .deck[data-autoplay="paused"] .deck-tab[aria-selected="true"] .deck-tab__bar {
+    opacity: 1;
+    animation: deck-timer var(--deck-duration) linear forwards;
+  }
+  .deck[data-autoplay="paused"] .deck-tab[aria-selected="true"] .deck-tab__bar,
+  .deck__body:hover .deck-tab[aria-selected="true"] .deck-tab__bar,
+  .deck__body:focus-within .deck-tab[aria-selected="true"] .deck-tab__bar { animation-play-state: paused; }
+  .specimen.is-washing .specimen__wash {
+    animation: ink-wash 0.85s var(--ease-out) both;
+    will-change: transform, opacity;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Первый экран главной */
-  .hero__copy > .eyebrow { animation: rise-in 0.7s var(--ease-out) 0.02s backwards; }
+  .hero__issue { animation: rise-in 0.7s var(--ease-out) 0.02s backwards; }
   .hero__title .hero__line-in { animation: line-up 1.05s var(--ease-out) backwards; }
   .hero__line:nth-child(1) .hero__line-in { animation-delay: 0.1s; }
   .hero__line:nth-child(2) .hero__line-in { animation-delay: 0.24s; }
   .hero__lede { animation: rise-in 0.85s var(--ease-out) 0.42s backwards; }
-  .hero__rotator { animation: rise-in 0.8s var(--ease-out) 0.52s backwards; }
-  .hero__rotator-track { animation: rotator-cycle 14s var(--ease-out) 1.9s infinite; }
-  .hero__actions { animation: rise-in 0.8s var(--ease-out) 0.6s backwards; }
-  .hero__meta { animation: rise-in 0.8s var(--ease-out) 0.7s backwards; }
+  .hero__actions { animation: rise-in 0.8s var(--ease-out) 0.56s backwards; }
   .hero__stage { animation: stage-in 1.1s var(--ease-out) 0.28s backwards; }
-  .hero__float--top { animation: float-in 0.75s var(--ease-out) 1s backwards; }
-  .hero__float--bottom { animation: float-in 0.75s var(--ease-out) 1.15s backwards; }
-  .hero__seal { animation: float-in 0.7s var(--ease-out) 1.25s backwards; }
+  .deck__seal { animation: float-in 0.7s var(--ease-out) 1.2s backwards; }
 
   /* Внутренние страницы */
   .page-head .breadcrumbs { animation: rise-in 0.6s var(--ease-out) backwards; }
@@ -236,8 +188,7 @@ body::after {
      новый кадр сразу становится финальным состоянием страницы. */
   html.vt-arrival .hero__copy > *,
   html.vt-arrival .hero__stage,
-  html.vt-arrival .hero__float,
-  html.vt-arrival .hero__seal,
+  html.vt-arrival .deck__seal,
   html.vt-arrival .hero__title .hero__line-in,
   html.vt-arrival .page-head .breadcrumbs,
   html.vt-arrival .page-head .eyebrow,
@@ -250,10 +201,9 @@ body::after {
   html.vt-arrival .detail-head .detail-translation { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__rotator-view { height: auto; -webkit-mask-image: none; mask-image: none; }
-  .hero__rotator-track { transform: none; }
-  .hero__rotator-item { display: none; height: auto; }
-  .hero__rotator-item:first-child { display: flex; }
+  /* Автопоказ отключён: вкладки работают вручную, кнопка пульта не нужна */
+  .deck__auto { display: none; }
+  .deck-tab__bar { display: none; }
 }
 
 /* --------------------------- Кнопка с бликом ---------------------------- */
@@ -325,17 +275,8 @@ body::after {
 .curator-card.has-glow { --glow-color: var(--accent); }
 
 /* ------------- Наклон и блик specimen в первом экране (tilt) ------------- */
-.hero__stage {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 50%;
-  --gy: 40%;
-}
-.specimen {
-  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(-1.6deg);
-  transition: transform 0.55s var(--ease-out);
-}
-.hero__stage.is-tilting .specimen { transition: transform 0.14s linear; }
+/* Лёгкий доворот карточки за курсором — только на устройствах с точным
+   указателем и без reduce-motion. На сенсорных экранах карточка неподвижна. */
 .specimen__glare {
   position: absolute;
   inset: 0;
@@ -344,12 +285,20 @@ body::after {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
-  background: radial-gradient(290px circle at var(--gx) var(--gy), color-mix(in oklch, white 38%, transparent), transparent 68%);
+  background: radial-gradient(300px circle at var(--gx, 50%) var(--gy, 40%), color-mix(in oklch, white 32%, transparent), transparent 68%);
   mix-blend-mode: soft-light;
 }
-.hero__stage.is-tilting .specimen__glare { opacity: 0.9; }
-@media (hover: none), (pointer: coarse) {
-  .specimen { transform: rotate(-1.6deg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .specimen {
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 40%;
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.6s var(--ease-out);
+  }
+  .specimen.is-tilting { transition: transform 0.16s linear; }
+  .specimen.is-tilting .specimen__glare { opacity: 0.85; }
 }
 
 /* ------------------- Пульс выбранной точки на карте --------------------- */
@@ -453,7 +402,8 @@ body::after {
   body::after,
   .scroll-progress,
   .has-glow::after,
-  .specimen__glare { display: none !important; }
+  .specimen__glare,
+  .specimen__wash { display: none !important; }
   html.js .bar-list .bar-row__fill { transform: none !important; }
   [data-reveal],
   [data-reveal-item] { opacity: 1 !important; transform: none !important; }

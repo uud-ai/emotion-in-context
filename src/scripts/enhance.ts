@@ -133,9 +133,133 @@ try {
   });
   window.addEventListener('wheel', clearGlow, { passive: true });
 
-  /* -------------------- Лёгкий наклон specimen за курсором ------------------ */
-  const stage = document.querySelector<HTMLElement>('.hero__stage');
-  if (stage && !reduceMotion.matches) {
+  /* ------------- Первый экран: карточка «один гнев — четыре способа» ---------- */
+  // Вкладки-способы переключают слайды карточки. Автопоказ идёт по CSS-таймеру
+  // (полоска deck-timer в активной вкладке): по animationend листаем дальше.
+  // Ручной выбор останавливает автопоказ; кнопка-пульт ставит паузу/запускает.
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (deck) {
+    const tabs = Array.from(deck.querySelectorAll<HTMLButtonElement>('.deck-tab'));
+    const slides = Array.from(deck.querySelectorAll<HTMLElement>('.specimen__slide'));
+    const specimen = deck.querySelector<HTMLElement>('.specimen');
+    const stage = deck.closest<HTMLElement>('.hero__stage');
+    const autoBtn = deck.querySelector<HTMLButtonElement>('[data-deck-auto]');
+    let current = Math.max(0, tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'));
+    let userStopped = false;
+    let washTimer = 0;
+
+    // В разметке неактивные слайды скрыты атрибутом hidden (запасной вариант без JS).
+    // С включённым JS все слайды остаются в общей ячейке сетки и держат высоту
+    // карточки по самому длинному из них — при смене способа макет не прыгает.
+    // Неактивные слайды скрыты от глаз и вспомогательных технологий через CSS и aria-hidden.
+    slides.forEach((slide) => {
+      slide.hidden = false;
+    });
+    void deck.offsetWidth;
+
+    type AutoState = 'playing' | 'paused' | 'stopped' | 'off';
+    const setAuto = (state: AutoState) => {
+      if (state === 'off') delete deck.dataset.autoplay;
+      else deck.dataset.autoplay = state;
+      if (!autoBtn) return;
+      const playing = state === 'playing';
+      autoBtn.dataset.state = playing ? 'playing' : 'paused';
+      const label = playing ? 'Остановить автопоказ' : 'Запустить автопоказ';
+      autoBtn.setAttribute('aria-label', label);
+      autoBtn.title = label;
+    };
+
+    const select = (index: number, manual: boolean) => {
+      if (tabs.length === 0 || slides.length === 0) return;
+      const next = ((index % tabs.length) + tabs.length) % tabs.length;
+      const changed = next !== current;
+      current = next;
+      const tab = tabs[current];
+      const type = tab.dataset.type ?? '';
+      if (manual) {
+        userStopped = true;
+        setAuto('stopped');
+      }
+      tabs.forEach((item, i) => {
+        const on = i === current;
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
+        item.tabIndex = on ? 0 : -1;
+      });
+      if (specimen) {
+        if (type) specimen.dataset.type = type;
+        specimen.setAttribute('aria-labelledby', tab.id);
+      }
+      if (stage && type) stage.dataset.type = type;
+      if (type) deck.dataset.type = type;
+
+      slides.forEach((slide, i) => {
+        if (i !== current) {
+          slide.classList.remove('is-active');
+          slide.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        if (specimen) {
+          specimen.dataset.emotion = slide.dataset.emotion ?? specimen.dataset.emotion ?? '';
+        }
+        slide.removeAttribute('aria-hidden');
+        // Сначала фиксируем стартовый кадр, затем в следующем кадре запускаем переход.
+        void slide.offsetWidth;
+        requestAnimationFrame(() => {
+          if (slides[current] === slide) slide.classList.add('is-active');
+        });
+      });
+
+      // «Чернильный» мазок цвета выбранного способа по карточке.
+      if (changed && specimen && !reduceMotion.matches) {
+        specimen.classList.remove('is-washing');
+        void specimen.offsetWidth;
+        specimen.classList.add('is-washing');
+        window.clearTimeout(washTimer);
+        washTimer = window.setTimeout(() => specimen.classList.remove('is-washing'), 900);
+      }
+    };
+
+    deck.addEventListener('animationend', (event) => {
+      const animation = event as AnimationEvent;
+      if (animation.animationName !== 'deck-timer') return;
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('.deck-tab[aria-selected="true"]')) return;
+      if (deck.dataset.autoplay !== 'playing') return;
+      select(current + 1, false);
+    });
+
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => select(index, true));
+      tab.addEventListener('keydown', (event) => {
+        let target: number | null = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = current + 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') target = current - 1;
+        else if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        if (target === null) return;
+        event.preventDefault();
+        select(target, true);
+        tabs[current]?.focus();
+      });
+    }
+
+    autoBtn?.addEventListener('click', () => {
+      const playing = deck.dataset.autoplay === 'playing';
+      userStopped = false;
+      setAuto(playing ? 'paused' : 'playing');
+    });
+
+    const onMotionChange = () => {
+      if (reduceMotion.matches) setAuto('off');
+      else setAuto(userStopped ? 'stopped' : 'playing');
+    };
+    reduceMotion.addEventListener('change', onMotionChange);
+    setAuto(reduceMotion.matches ? 'off' : 'playing');
+  }
+
+  /* -------------------- Лёгкий наклон карточки за курсором ------------------ */
+  const tiltCard = document.querySelector<HTMLElement>('.hero .specimen');
+  if (tiltCard && !reduceMotion.matches) {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     let frame = 0;
     let targetX = 0;
@@ -143,31 +267,31 @@ try {
 
     const applyTilt = () => {
       frame = 0;
-      stage.style.setProperty('--rx', `${targetX.toFixed(2)}deg`);
-      stage.style.setProperty('--ry', `${targetY.toFixed(2)}deg`);
+      tiltCard.style.setProperty('--rx', `${targetX.toFixed(2)}deg`);
+      tiltCard.style.setProperty('--ry', `${targetY.toFixed(2)}deg`);
     };
 
-    stage.addEventListener('pointermove', (event) => {
+    tiltCard.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse' || !finePointer.matches) return;
-      const rect = stage.getBoundingClientRect();
+      const rect = tiltCard.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const px = (event.clientX - rect.left) / rect.width - 0.5;
       const py = (event.clientY - rect.top) / rect.height - 0.5;
-      // Карточка слегка доворачивается к курсору; амплитуда намеренно мала.
-      targetX = py * 5;
-      targetY = -px * 6.5;
-      stage.style.setProperty('--gx', `${Math.round((px + 0.5) * 100)}%`);
-      stage.style.setProperty('--gy', `${Math.round((py + 0.5) * 100)}%`);
-      stage.classList.add('is-tilting');
+      // Карточка едва заметно доворачивается к курсору; амплитуда намеренно мала.
+      targetX = py * 3;
+      targetY = -px * 3.8;
+      tiltCard.style.setProperty('--gx', `${Math.round((px + 0.5) * 100)}%`);
+      tiltCard.style.setProperty('--gy', `${Math.round((py + 0.5) * 100)}%`);
+      tiltCard.classList.add('is-tilting');
       if (!frame) frame = requestAnimationFrame(applyTilt);
     });
 
-    stage.addEventListener('pointerleave', () => {
+    tiltCard.addEventListener('pointerleave', () => {
       targetX = 0;
       targetY = 0;
-      stage.classList.remove('is-tilting');
-      stage.style.setProperty('--rx', '0deg');
-      stage.style.setProperty('--ry', '0deg');
+      tiltCard.classList.remove('is-tilting');
+      tiltCard.style.setProperty('--rx', '0deg');
+      tiltCard.style.setProperty('--ry', '0deg');
     });
   }
 

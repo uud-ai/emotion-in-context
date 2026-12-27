@@ -241,9 +241,10 @@ main {
   margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
 }
 .section-head__title {
-  margin-top: 0.65rem;
-  font-size: var(--step-3);
-  line-height: 1.06;
+  margin-top: 0.7rem;
+  font-size: clamp(1.95rem, 1.45rem + 1.85vw, 2.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
   max-width: 22ch;
 }
 .section-head__text { max-width: 44ch; color: var(--ink-2); margin-top: 0.75rem; }
@@ -290,6 +291,7 @@ main {
 .btn--accent:hover { background: var(--accent-ink); box-shadow: var(--shadow-md); }
 .btn--ghost { background: color-mix(in oklch, var(--surface) 55%, transparent); color: var(--ink); border-color: var(--line-strong); }
 .btn--ghost:hover { background: var(--surface); border-color: var(--ink); }
+.btn--lg { padding: 0.98rem 1.5rem; font-size: 0.98rem; }
 .btn--sm { padding: 0.55rem 0.95rem; font-size: 0.84rem; }
 .btn[disabled] { opacity: 0.45; pointer-events: none; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
